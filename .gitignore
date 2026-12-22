@@ -1,0 +1,43 @@
+# Compilación de .NET
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.binlog
+
+# Capturas y salidas temporales de --preview
+dist/
+
+# SDK local de .NET (si se usa uno junto al repo)
+.dotnet/
+
+# Python (scripts de tools/)
+__pycache__/
+*.pyc
+.venv/
+
+# Vista previa local del README (no se sube)
+docs/README.html
+
+# Notas privadas de Claude Code
+CLAUDE.md
+.claude/
+
+# Datos del usuario, por si se copian al repo para pruebas
+config.json
+soundboard.json
+monitor.json
+agenda.json
+tareas.json
+cambios.json
+msal.cache
+*.log
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

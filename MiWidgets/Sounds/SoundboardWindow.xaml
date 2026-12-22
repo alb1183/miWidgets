@@ -1,0 +1,118 @@
+<Window x:Class="MiWidgets.Sounds.SoundboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Soundboard" Width="1280" Height="750" MinWidth="760" MinHeight="420"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}"
+        Icon="/app.ico" FontFamily="Segoe UI Variable Text, Segoe UI"
+        KeyDown="Window_KeyDown" Closing="Window_Closing" StateChanged="Window_StateChanged">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="48" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="Root">
+        <DockPanel>
+            <!-- ============ title bar + toolbar ============ -->
+            <Grid DockPanel.Dock="Top" Height="48" Background="{DynamicResource Panel}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="190"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- logo -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Border Width="22" Height="22" CornerRadius="6" Background="{DynamicResource Accent}">
+                        <UniformGrid Rows="2" Columns="2" Margin="5">
+                            <Border Background="White" CornerRadius="1.5" Margin="1"/>
+                            <Border Background="White" CornerRadius="1.5" Margin="1" Opacity="0.6"/>
+                            <Border Background="White" CornerRadius="1.5" Margin="1" Opacity="0.6"/>
+                            <Border Background="White" CornerRadius="1.5" Margin="1"/>
+                        </UniformGrid>
+                    </Border>
+                    <TextBlock Text="Soundboard" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- toolbar -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                    <TextBlock Text="&#xE7F5;" FontFamily="{StaticResource Icons}" FontSize="15" Foreground="{DynamicResource FgDim}"
+                               VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Dispositivo de salida"/>
+                    <ComboBox x:Name="DeviceBox" Width="320" WindowChrome.IsHitTestVisibleInChrome="True"
+                              SelectionChanged="DeviceBox_SelectionChanged" DropDownOpened="DeviceBox_DropDownOpened"/>
+                    <TextBlock x:Name="VolumeIcon" Text="&#xE767;" FontFamily="{StaticResource Icons}" FontSize="15"
+                               Foreground="{DynamicResource FgDim}" VerticalAlignment="Center" Margin="22,0,8,0"
+                               ToolTip="Volumen general"/>
+                    <Slider x:Name="MasterSlider" Width="140" Minimum="0" Maximum="100" VerticalAlignment="Center"
+                            WindowChrome.IsHitTestVisibleInChrome="True" ValueChanged="MasterSlider_ValueChanged"/>
+                    <TextBlock x:Name="MasterLabel" Width="40" VerticalAlignment="Center" Margin="8,0,0,0"
+                               Foreground="{DynamicResource FgDim}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Button Click="StopAll_Click" Background="{DynamicResource Danger}" WindowChrome.IsHitTestVisibleInChrome="True"
+                            ToolTip="Parar todos los sonidos (Esc)" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71A;" FontFamily="{StaticResource Icons}" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="Parar todo" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Click="Settings_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Ajustes" Padding="9,8">
+                        <TextBlock Text="&#xE713;" FontFamily="{StaticResource Icons}" FontSize="14"/>
+                    </Button>
+                </StackPanel>
+
+                <!-- caption buttons -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Minimize_Click"/>
+                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Maximize_Click"/>
+                    <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="Close_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ folders ============ -->
+            <Border DockPanel.Dock="Left" Width="190" Background="{DynamicResource Panel}" Padding="10,6,10,10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="CARPETAS" Foreground="{DynamicResource FgDim}" FontSize="11"
+                               FontWeight="SemiBold" Margin="8,6,0,8"/>
+                    <Button DockPanel.Dock="Bottom" Click="AddFolder_Click" Margin="0,8,0,0" Padding="10,8">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource Icons}" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="Nueva carpeta" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                    <ListBox x:Name="FolderList" Background="Transparent" BorderThickness="0"
+                             ItemContainerStyle="{StaticResource FolderItem}" FontSize="14"
+                             SelectionChanged="FolderList_SelectionChanged" AllowDrop="True"
+                             Drop="FolderList_Drop" DragOver="FolderList_DragOver"
+                             MouseDoubleClick="FolderList_MouseDoubleClick"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Opacity="0.55" FontSize="12"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource Icons}" FontSize="14"
+                                               VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.8"/>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                        <ListBox.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Renombrar…" Tag="&#xE8AC;" Click="RenameFolder_Click"/>
+                                <MenuItem Header="Subir" Tag="&#xE74A;" Click="MoveFolderUp_Click"/>
+                                <MenuItem Header="Bajar" Tag="&#xE74B;" Click="MoveFolderDown_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Eliminar carpeta" Tag="&#xE74D;" Click="DeleteFolder_Click"/>
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- ============ board ============ -->
+            <Grid x:Name="Board" Margin="12"/>
+        </DockPanel>
+    </Border>
+</Window>

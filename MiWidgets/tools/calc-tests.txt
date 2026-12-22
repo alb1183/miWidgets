@@ -1,0 +1,57 @@
+2+3*4
+(2+3)*4
+1.250,5 * 2
+1.250 + 1
+2.5 * 2
+0.125 * 8
+350 - 15%
+200 + 10%
+15% * 80
+50%
+2^10
+raiz(2)
+ans * 2
+10 / 3
+1 / 0
+7 mod 3
+1e6 / 3
+5 GB en MB
+1 GB en Mb
+100 Mb en MB
+1 TB en GB
+72 F en C
+100 C en F
+0 K en C
+1 h 30 min en min
+1h30min en min
+90 min en h
+2 h + 45 min
+3 km + 500 m
+10 km en millas
+5 pies 11 pulgadas en cm
+100 km/h en m/s
+1 lb en kg
+1 gal en l
+100 USD en EUR
+50 € en USD
+$100 en GBP
+1000 JPY en EUR
+hoy + 45 días
+hoy + 2 meses
+mañana - 1 semana
+días hasta 15/03
+días hasta 24/12/2026
+días desde 1/1
+días entre 1/1/2026 y 15/03/2026
+24/12/2026 - 20/12/2026
+15/03/2027 + 10 días
+15/3
+3 x 4
+5 GB + 300 MB
+5 GB / 300 MB
+5 kg + 3 m
+(3+4
+3+4)
+abc
+2 +
+5 m en
