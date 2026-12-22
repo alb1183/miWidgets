@@ -181,7 +181,7 @@ sealed class HardwareView : Observable
             foreach (var noise in new[] { "AMD ", "Intel(R) ", "Intel ", "NVIDIA ", "Core(TM) ", "(R)", "(TM)", " Processor" })
                 name = name.Replace(noise, " ");
             name = string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
-            return Type == HardwareType.Memory ? "Memoria" : name;
+            return Type == HardwareType.Memory ? L.T("Memoria") : name;
         }
     }
 }

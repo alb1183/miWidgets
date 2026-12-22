@@ -15,12 +15,11 @@ namespace MiWidgets;
 /// </summary>
 sealed class MediaWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("media", "Multimedia",
-        "Lo que suena en cualquier app (Spotify, el navegador…), con carátula, progreso y ⏮ ⏯ ⏭.", "\uE8D6", 320,
+    public static readonly WidgetKind Kind = new("media", L.T("Multimedia"),
+        L.T("Lo que suena en cualquier app (Spotify, el navegador…), con carátula, progreso y ⏮ ⏯ ⏭."), "\uE8D6", 320,
         () => new MediaWidget());
 
     const double ArtSize = 84;
-    static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-ES");
 
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     Action? _paint, _progress;
@@ -38,7 +37,7 @@ sealed class MediaWidget : Widget
 
     public override UIElement Build()
     {
-        var (header, _, chip) = Header("MULTIMEDIA", "");
+        var (header, _, chip) = Header(L.T("MULTIMEDIA"), "");
         var body = new StackPanel { Children = { header } };
 
         // cover + text
@@ -136,10 +135,10 @@ sealed class MediaWidget : Widget
             artImage.Background = now?.Art is { } img ? new ImageBrush(img) { Stretch = Stretch.UniformToFill } : null;
             artGlyph.Visibility = now?.Art == null ? Visibility.Visible : Visibility.Collapsed;
 
-            title.Text = any ? (now!.Title.Length > 0 ? now.Title : "Sin título") : "Nada sonando";
+            title.Text = any ? (now!.Title.Length > 0 ? now.Title : L.T("Sin título")) : L.T("Nada sonando");
             title.Foreground = any ? R("NightBright") : R("NightSecondary");
             title.Effect = any ? Themes.TextGlow() : null;
-            artist.Text = any ? now!.Artist : now == null ? "Pon música en cualquier app y aparecerá aquí." : "";
+            artist.Text = any ? now!.Artist : now == null ? L.T("Pon música en cualquier app y aparecerá aquí.") : "";
             artist.TextWrapping = any ? TextWrapping.NoWrap : TextWrapping.Wrap;
             artist.Visibility = artist.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             album.Text = any && ShowAlbum && now!.Album != now.Title ? now.Album : "";
@@ -211,12 +210,12 @@ sealed class MediaWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Check("Seguir lo que suena", MediaHub.Pinned == null, () => MediaHub.Follow(null)));
+        menu.Items.Add(Menus.Check(L.T("Seguir lo que suena"), MediaHub.Pinned == null, () => MediaHub.Follow(null)));
         if (MediaHub.Sessions.Count > 1)
             foreach (var (id, name) in MediaHub.Sessions)
-                menu.Items.Add(Menus.Check("Solo " + name, MediaHub.Pinned == id, () => MediaHub.Follow(id)));
+                menu.Items.Add(Menus.Check(L.F("Solo {0}", name), MediaHub.Pinned == id, () => MediaHub.Follow(id)));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Menus.Check("Mostrar el álbum", ShowAlbum, () => { Set("album", !ShowAlbum); _paint?.Invoke(); }));
+        menu.Items.Add(Menus.Check(L.T("Mostrar el álbum"), ShowAlbum, () => { Set("album", !ShowAlbum); _paint?.Invoke(); }));
     }
 
     public override void Dispose()

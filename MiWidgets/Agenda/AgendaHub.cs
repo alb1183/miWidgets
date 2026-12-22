@@ -378,14 +378,14 @@ static class AgendaHub
         {
             Log.Write("agenda_signin_interactive " + ex.GetType().Name + " " + (ex as MsalException)?.ErrorCode);
             SetStatus(_account != null ? AgendaStatus.Ready : AgendaStatus.SignedOut);
-            Ui.Alert(owner, "Windows no ha podido conectar con tu cuenta de Microsoft. Inténtalo otra vez en un momento.", "No se pudo iniciar sesión");
+            Ui.Alert(owner, L.T("Windows no ha podido conectar con tu cuenta de Microsoft. Inténtalo otra vez en un momento."), L.T("No se pudo iniciar sesión"));
         }
         finally { _parent = IntPtr.Zero; }
     }
 
     public static async void SignOut(Window? owner)
     {
-        if (!Ui.Confirm(owner, "Los widgets de calendario dejarán de mostrar tus eventos hasta que vuelvas a iniciar sesión.", "Cerrar sesión", "Cerrar sesión", danger: false)) return;
+        if (!Ui.Confirm(owner, L.T("Los widgets de calendario dejarán de mostrar tus eventos hasta que vuelvas a iniciar sesión."), L.T("Cerrar sesión"), L.T("Cerrar sesión"), danger: false)) return;
         var account = _account;
         _account = null;
         _token = null;
@@ -483,14 +483,14 @@ static class AgendaHub
     {
         if (Status == AgendaStatus.SignedOut || _account == null && Status != AgendaStatus.SigningIn && !_preview)
         {
-            menu.Items.Add(Menus.Item("Iniciar sesión…", "\uE77B", () => SignIn(owner)));
+            menu.Items.Add(Menus.Item(L.T("Iniciar sesión…"), "\uE77B", () => SignIn(owner)));
             return;
         }
-        menu.Items.Add(Menus.Item("Abrir Outlook", "\uE787", () => OpenOutlook()));
-        menu.Items.Add(Menus.Item("Actualizar", "\uE72C", Refresh));
+        menu.Items.Add(Menus.Item(L.T("Abrir Outlook"), "\uE787", () => OpenOutlook()));
+        menu.Items.Add(Menus.Item(L.T("Actualizar"), "\uE72C", Refresh));
         if (Calendars.Count > 0)
         {
-            var sub = new MenuItem { Header = "Calendarios", Tag = "\uE8FD" };
+            var sub = new MenuItem { Header = L.T("Calendarios"), Tag = "\uE8FD" };
             foreach (var c in Calendars)
             {
                 var id = c.Id;
@@ -498,9 +498,9 @@ static class AgendaHub
             }
             menu.Items.Add(sub);
         }
-        var account = new MenuItem { Header = AccountName ?? "Cuenta de Microsoft", Tag = "\uE77B" };
-        account.Items.Add(Menus.Item("Cambiar de cuenta…", "\uE748", () => SignIn(owner)));
-        account.Items.Add(Menus.Item("Cerrar sesión", "\uF3B1", () => SignOut(owner)));
+        var account = new MenuItem { Header = AccountName ?? L.T("Cuenta de Microsoft"), Tag = "\uE77B" };
+        account.Items.Add(Menus.Item(L.T("Cambiar de cuenta…"), "\uE748", () => SignIn(owner)));
+        account.Items.Add(Menus.Item(L.T("Cerrar sesión"), "\uF3B1", () => SignOut(owner)));
         menu.Items.Add(account);
     }
 

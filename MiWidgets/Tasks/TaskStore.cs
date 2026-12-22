@@ -96,17 +96,17 @@ static partial class TaskStore
 
     // ================= colours =================
 
-    /// <summary>Label colours (like calendar colours: the user's choice, the same in every theme).</summary>
+    /// <summary>Label colours: id (saved in tareas.json), shown name, colour (like calendar colours: the user's choice, the same in every theme).</summary>
     public static readonly IReadOnlyList<(string Id, string Name, Color Color)> Palette =
     [
-        ("rojo", "Rojo", C("#E5534B")),
-        ("naranja", "Naranja", C("#E8873A")),
-        ("amarillo", "Amarillo", C("#D9B23A")),
-        ("verde", "Verde", C("#3FA36B")),
-        ("turquesa", "Turquesa", C("#2BA5A5")),
-        ("azul", "Azul", C("#3B8FE0")),
-        ("morado", "Morado", C("#8A6FE0")),
-        ("rosa", "Rosa", C("#D4537E")),
+        ("rojo", L.T("Rojo"), C("#E5534B")),
+        ("naranja", L.T("Naranja"), C("#E8873A")),
+        ("amarillo", L.T("Amarillo"), C("#D9B23A")),
+        ("verde", L.T("Verde"), C("#3FA36B")),
+        ("turquesa", L.T("Turquesa"), C("#2BA5A5")),
+        ("azul", L.T("Azul"), C("#3B8FE0")),
+        ("morado", L.T("Morado"), C("#8A6FE0")),
+        ("rosa", L.T("Rosa"), C("#D4537E")),
     ];
 
     static Color C(string hex) => (Color)ColorConverter.ConvertFromString(hex);

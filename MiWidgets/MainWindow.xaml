@@ -1,6 +1,7 @@
 <Window x:Class="MiWidgets.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:MiWidgets"
         Title="MiWidgets" Width="980" Height="680" MinWidth="720" MinHeight="460"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}"
         Icon="app.ico" FontFamily="Segoe UI Variable Text, Segoe UI"
@@ -28,10 +29,10 @@
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                     <Button x:Name="HideButton" Click="HideWidgets_Click" WindowChrome.IsHitTestVisibleInChrome="True"
-                            ToolTip="Ocultar o mostrar todos los widgets del escritorio">
+                            ToolTip="{l:T 'Ocultar o mostrar todos los widgets del escritorio'}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="HideIcon" Text="&#xED1A;" FontFamily="{StaticResource Icons}" FontSize="13" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="HideText" Text="Ocultar widgets" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="HideText" Text="{l:T 'Ocultar widgets'}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>

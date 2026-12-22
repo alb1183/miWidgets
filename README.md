@@ -1,176 +1,179 @@
 <div align="center">
 
+**English** · [Español](README.es.md) · [Français](README.fr.md)
+
 <img src="docs/img/icono.png" width="88" alt="">
 
 # MiWidgets
 
-**Widgets de escritorio y herramientas para Windows, en una sola app ligera.**
-Reloj, tiempo, calendario de Outlook, tareas, calculadora, música, sensores del PC, red y un soundboard,
-con 30 temas que cambian al momento.
-
-*Desktop widgets for Windows 10/11 (WPF, .NET 10): clock, weather, Outlook calendar, to-do list,
-calculator, now playing, hardware sensors, network and a soundboard. 30 live themes. UI in Spanish.*
+**Desktop widgets and tools for Windows, in one lightweight app.**
+Clock, weather, Outlook calendar, to-do list, calculator, now playing, PC sensors, network and a soundboard,
+with 30 themes that switch instantly. In English, Spanish and French.
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows11&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/WPF-C%23-7C6CF2)
-![Temas](https://img.shields.io/badge/temas-30-CDA869)
-![Sin administrador](https://img.shields.io/badge/sin-administrador-E8806F)
+![Themes](https://img.shields.io/badge/themes-30-CDA869)
+![Languages](https://img.shields.io/badge/languages-EN%20%7C%20ES%20%7C%20FR-7C6CF2)
+![No admin](https://img.shields.io/badge/no-admin%20rights-E8806F)
 
 <br>
 
-<img src="docs/img/hero.png" alt="Escritorio con los widgets de MiWidgets: reloj, tiempo, multimedia, agenda, red, mes, gráfica de sensores, sensores y calculadora" width="100%">
+<img src="docs/img/en/hero.png" alt="Desktop with MiWidgets widgets: clock, weather, media, agenda, network, month, sensor graph, sensors and calculator" width="100%">
 
 </div>
 
 ---
 
-## ✨ Qué trae
+## ✨ What's inside
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🗓️ Tu día
-- **Agenda** y **Mes**: tu calendario de Outlook / Microsoft 365, con la reunión en curso y el enlace de Teams.
-- **Tareas**: pendientes con grupos (`#cliente`), colores, fechas límite, notas y arrastrar para ordenar.
-- **Reloj** y **Nota** adhesiva (puedes tener varias).
+### 🗓️ Your day
+- **Agenda** and **Month**: your Outlook / Microsoft 365 calendar, with the meeting in progress and its Teams link.
+- **Tasks**: to-dos with groups (`#client`), colours, due dates, notes and drag to reorder.
+- **Clock** and sticky **Note** (you can have several).
 
 </td>
 <td width="50%" valign="top">
 
-### 🖥️ Tu PC
-- **Sensores**: temperaturas, cargas y ventiladores (CPU, GPU, RAM, discos).
-- **Gráfica de sensores**: la última hora, hasta 4 sensores.
-- **Red**: ping, jitter, pérdida y tráfico en vivo.
-- **Monitor de hardware** completo en su propia ventana.
+### 🖥️ Your PC
+- **Sensors**: temperatures, loads and fans (CPU, GPU, RAM, drives).
+- **Sensor graph**: the last hour, up to 4 sensors.
+- **Network**: ping, jitter, packet loss and live traffic.
+- A full **hardware monitor** in its own window.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 🎵 Música y sonidos
-- **Multimedia**: lo que suena en Spotify, el navegador o cualquier app, con carátula y controles.
-- **Soundboard**: botones de sonido con carpetas, favoritos en un widget y *Parar todo*.
+### 🎵 Music and sounds
+- **Media**: what's playing in Spotify, the browser or any app, with cover art and controls.
+- **Soundboard**: sound buttons with folders, favourites in a widget and *Stop all*.
 
 </td>
 <td valign="top">
 
-### 🧮 Utilidades
-- **Calculadora** de una línea: `1.250,5 * 21%`, `5 GB en MB`, `100 USD en EUR`, `días hasta 15/03`…
-- **Tiempo**: ahora y por horas, de cualquier ciudad (Open-Meteo, sin cuenta).
-- **30 temas**: oscuros, neón y claros.
+### 🧮 Utilities
+- One-line **calculator**: `1,250.5 * 21%`, `5 GB in MB`, `100 USD in EUR`, `days until 3/15`…
+- **Weather**: now and hour by hour, for any city (Open-Meteo, no account).
+- **30 themes**: dark, neon and light.
 
 </td>
 </tr>
 </table>
 
-## 🎨 30 temas, al momento
+## 🎨 30 themes, instantly
 
-Oscuros tranquilos, neón con halo y claros. Se cambian desde la pestaña *Temas* y todo (ventanas y widgets)
-se repinta sin reiniciar.
+Calm dark themes, glowing neon and light ones. Pick them in the *Themes* tab and everything (windows and widgets)
+repaints without restarting.
 
-<p align="center"><img src="docs/img/temas.png" alt="Doce de los treinta temas: Noche, Medianoche, Espresso, Bosque, Neón morado, Synthwave, Ciberpunk, Terminal, Aurora, Claro, Arena y Lavanda" width="100%"></p>
+<p align="center"><img src="docs/img/en/themes.png" alt="Twelve of the thirty themes: Night, Midnight, Espresso, Forest, Purple neon, Synthwave, Cyberpunk, Terminal, Aurora, Light, Sand and Lavender" width="100%"></p>
 
 <details>
-<summary><b>Ver la pestaña Temas en movimiento</b></summary>
+<summary><b>See the Themes tab in motion</b></summary>
 <br>
-<p align="center"><img src="docs/img/temas.gif" alt="La pestaña Temas pasando por varios temas" width="80%"></p>
+<p align="center"><img src="docs/img/en/themes.gif" alt="The Themes tab going through several themes" width="80%"></p>
 
-| Grupo | Temas |
+| Group | Themes |
 |---|---|
-| **Oscuros** | Noche, Medianoche, Obsidiana, Espresso, Ámbar, Burdeos, Ciruela, Índigo, Pizarra, Abismo, Salvia, Nórdico, Bosque, Grafito |
-| **Neón y color** | Neón morado, Neón rosa, Ciberpunk, Synthwave, Terminal, Neón azul, Ácido, Láser, Aurora, Arcade |
-| **Claros** | Claro, Nieve, Arena, Menta, Lavanda, Pétalo |
+| **Dark** | Night, Midnight, Obsidian, Espresso, Amber, Burgundy, Plum, Indigo, Slate, Abyss, Sage, Nordic, Forest, Graphite |
+| **Neon and colour** | Purple neon, Pink neon, Cyberpunk, Synthwave, Terminal, Blue neon, Acid, Laser, Aurora, Arcade |
+| **Light** | Light, Snow, Sand, Mint, Lavender, Petal |
 
 </details>
 
-## 🧩 Más widgets
+## 🧩 More widgets
 
 <p align="center">
-<img src="docs/img/w-sensores.png" alt="Widget Sensores" height="300">
-<img src="docs/img/w-calculadora.png" alt="Widget Calculadora con historial y teclado" height="300">
+<img src="docs/img/en/w-sensors.png" alt="Sensors widget" height="300">
+<img src="docs/img/en/w-calculator.png" alt="Calculator widget with history and keypad" height="300">
 </p>
 <p align="center">
-<img src="docs/img/w-soundboard.png" alt="Widget Soundboard con favoritos" height="170">
-<img src="docs/img/w-nota.png" alt="Widget Nota" height="170">
+<img src="docs/img/en/w-soundboard.png" alt="Soundboard widget with favourites" height="170">
+<img src="docs/img/en/w-note.png" alt="Note widget" height="170">
 </p>
 
-## 🪟 Las ventanas
+## 🪟 The windows
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/ventana-widgets.png" alt="Ventana principal: galería de widgets"><p align="center"><sub><b>Galería</b>: añade widgets con un clic</sub></p></td>
-<td width="50%"><img src="docs/img/ventana-temas.png" alt="Ventana principal: pestaña Temas"><p align="center"><sub><b>Temas</b>: ejemplo en vivo antes de aplicarlo</sub></p></td>
+<td width="50%"><img src="docs/img/en/window-widgets.png" alt="Main window: widget gallery"><p align="center"><sub><b>Gallery</b>: add widgets with one click</sub></p></td>
+<td width="50%"><img src="docs/img/en/window-themes.png" alt="Main window: Themes tab"><p align="center"><sub><b>Themes</b>: live preview before applying</sub></p></td>
 </tr>
 <tr>
-<td><img src="docs/img/monitor.png" alt="Monitor de hardware"><p align="center"><sub><b>Monitor de hardware</b>: todos los sensores, con mínimo y máximo</sub></p></td>
-<td><img src="docs/img/soundboard.png" alt="Soundboard"><p align="center"><sub><b>Soundboard</b>: arrastra tus audios y elige la salida</sub></p></td>
+<td><img src="docs/img/en/monitor.png" alt="Hardware monitor"><p align="center"><sub><b>Hardware monitor</b>: every sensor, with min and max</sub></p></td>
+<td><img src="docs/img/en/soundboard.png" alt="Soundboard"><p align="center"><sub><b>Soundboard</b>: drop in your audio files and pick the output</sub></p></td>
 </tr>
 </table>
 
-## 🚀 Empezar
+## 🚀 Getting started
 
-1. Instala el **[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)** (x64).
-2. Descarga `MiWidgets.exe` y `MiWidgets.Sensors.exe` de [**Releases**](../../releases) y déjalos **en la misma carpeta**.
-3. Abre `MiWidgets.exe`. No pide administrador.
-4. En *Widgets* → **Añadir**, y arrástralos donde quieras.
+1. Install the **[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)** (x64).
+2. Download `MiWidgets.exe` and `MiWidgets.Sensors.exe` from [**Releases**](../../releases) and keep them **in the same folder**.
+3. Open `MiWidgets.exe`. It doesn't need administrator rights.
+4. In *Widgets* → **Add**, then drag them wherever you like.
+
+The app follows your Windows language (English, Spanish or French; any other language falls back to English).
+You can change it in *Settings* → *Language*.
 
 > [!TIP]
-> Para leer **todos** los sensores (CPU, placa base, ventiladores) pulsa el aviso «Sin administrador…» del monitor:
-> se pide permiso **una sola vez** y queda una tarea programada que arranca el lector sin más avisos.
-> La app principal sigue sin elevar.
+> To read **every** sensor (CPU, motherboard, fans), click the “No administrator…” notice in the monitor:
+> Windows asks for permission **only once** and a scheduled task then starts the sensor reader without further prompts.
+> The main app keeps running without elevation.
 
-## 🖱️ Uso rápido
+## 🖱️ Quick guide
 
-| Quiero… | Cómo |
+| I want to… | How |
 |---|---|
-| Mover un widget | Arrastrarlo (salvo que esté *Bloquear posición*) |
-| Ver sus opciones | **Clic derecho** en el widget |
-| Cambiar el tema | Pestaña *Temas*, o clic derecho en un widget → *Cambiar tema…* |
-| Encontrar un widget perdido | *En el escritorio* → botón del ojo (parpadea) |
-| Ocultarlos todos | Botón *Ocultar widgets* o menú de la bandeja |
-| Iniciar con Windows, opacidad | *Ajustes* |
-| Ver mi calendario | Widget Agenda o Mes → *Iniciar sesión* (cuentas de Windows) |
-| Añadir una tarea | Escribir y **Enter**; `#trabajo revisar informe` la mete en el grupo «trabajo» |
-| Calcular | Escribir la operación; **Enter** la guarda en el historial. Clic derecho → *Ejemplos…* |
-| Parar todos los sonidos | **Esc** en el Soundboard, *Parar todo* o la bandeja |
+| Move a widget | Drag it (unless *Lock position* is on) |
+| See its options | **Right-click** the widget |
+| Change the theme | *Themes* tab, or right-click a widget → *Change theme…* |
+| Find a lost widget | *On the desktop* → eye button (it blinks) |
+| Hide them all | *Hide widgets* button or the tray menu |
+| Start with Windows, opacity, language | *Settings* (the language follows Windows unless you pick another) |
+| See my calendar | Agenda or Month widget → *Sign in* (Windows accounts) |
+| Add a task | Type and press **Enter**; `#work check report` puts it in the “work” group |
+| Calculate | Type the operation; **Enter** saves it to the history. Right-click → *Examples…* |
+| Stop all sounds | **Esc** in the Soundboard, *Stop all* or the tray |
 
 <details>
-<summary><b>Todos los detalles, widget a widget</b></summary>
+<summary><b>All the details, widget by widget</b></summary>
 
-| Widget | Detalles |
+| Widget | Details |
 |---|---|
-| **Agenda / Mes** | Clic en un evento: lo abre en Outlook. Clic derecho: abrir en el navegador, calendarios visibles, cambiar de cuenta, cerrar sesión. Se recarga cada 10 min. Solo pide permiso de **lectura** del calendario (`Calendars.Read`). |
-| **Tareas** | Círculo: hecha. Clic: ver la nota; doble clic: editar (texto, grupo, fecha límite, color, nota). Arrastrar: reordenar o cambiar de grupo. Clic en un grupo lo pliega. La antigüedad sale en coral a partir de un mes. Clic derecho → *Ver un solo grupo…*, *Mostrar las hechas*, *Borrar las hechas*. Todos los widgets Tareas comparten la lista. Redimensionable. |
-| **Calculadora** | Coma decimal y punto de miles (`1.250,5`); `350 - 15%`; `^`, `mod`, `raiz()`, `redondear()`… Conversiones con `en`: `5 GB en MB`, `72 F en C`, `1 h 30 min en min`, `100 USD en EUR` (cambio del BCE). Fechas: `hoy + 45 días`, `días hasta 15/03`, `24/12/2026 - hoy`. ↑/↓ recorren el historial; clic en un resultado lo copia. Teclado opcional. |
-| **Multimedia** | Sigue lo que Windows considera que suena. Clic en la barra: saltar a ese punto. Clic derecho → *Seguir lo que suena* / *Solo &lt;app&gt;* y *Mostrar el álbum*. |
-| **Tiempo** | *Elegir ciudad* (buscador de Open-Meteo, sin cuenta ni clave). Se actualiza cada 15 min. |
-| **Red** | Servidor de ping configurable (por defecto `1.1.1.1`), cada 2 s; tráfico en bytes o bits. |
-| **Sensores** | Elige los sensores con la estrella del monitor; el primero sale en grande. |
-| **Gráfica de sensores** | Hasta 4 sensores, últimos 5/15/30/60 min. Redimensionable. |
-| **Soundboard** | Favoritos (estrella dorada en la ventana) o una carpeta. Botón ↗ para abrir la ventana. |
-| **Nota** | Se guarda sola. Redimensionable desde la esquina. |
+| **Agenda / Month** | Click an event: opens it in Outlook. Right-click: open in the browser, visible calendars, switch account, sign out. Reloads every 10 min. Only asks for **read** access to the calendar (`Calendars.Read`). |
+| **Tasks** | Circle: done. Click: show the note; double-click: edit (text, group, due date, colour, note). Drag: reorder or move to another group. Click a group to fold it. Age turns coral after a month. Right-click → *Show a single group…*, *Show done tasks*, *Delete done tasks*. All Tasks widgets share the list. Resizable. |
+| **Calculator** | In English, decimal point and thousands comma (`1,250.5`); `350 - 15%`; `^`, `mod`, `sqrt()`, `round()`… Conversions with `in`: `5 GB in MB`, `72 F in C`, `1 h 30 min in min`, `100 USD in EUR` (ECB rates). Dates: `today + 45 days`, `days until 3/15`, `12/24/2026 - today`. ↑/↓ browse the history; click a result to copy it. Optional keypad. |
+| **Media** | Follows whatever Windows considers playing. Click the bar to seek. Right-click → *Follow what's playing* / *Only &lt;app&gt;* and *Show album*. |
+| **Weather** | *Choose city* (Open-Meteo search, no account or key). Updates every 15 min. |
+| **Network** | Configurable ping server (default `1.1.1.1`), every 2 s; traffic in bytes or bits. |
+| **Sensors** | Pick sensors with the star in the monitor; the first one is shown large. |
+| **Sensor graph** | Up to 4 sensors, last 5/15/30/60 min. Resizable. |
+| **Soundboard** | Favourites (gold star in the window) or a folder. ↗ button opens the window. |
+| **Note** | Saves itself. Resize from the corner. |
 
-- Cerrar la ventana la deja en la **bandeja**; *Salir* desde la bandeja.
-- Los widgets siguen visibles tras **Win+D** y no aparecen en Alt+Tab ni en la barra de tareas.
-- Solo una copia a la vez: abrir el .exe otra vez muestra la ventana de la que ya está abierta.
+- Closing the window leaves it in the **tray**; *Exit* from the tray.
+- Widgets stay visible after **Win+D** and don't show up in Alt+Tab or the taskbar.
+- Only one copy at a time: opening the .exe again shows the window of the one already running.
 
 </details>
 
-## 🔒 Privacidad
+## 🔒 Privacy
 
-- Todo se guarda **en tu equipo**, en `%LOCALAPPDATA%\MiWidgets`. Sin telemetría ni cuentas propias.
-- El calendario usa el inicio de sesión de Windows (WAM): los tokens los guarda Windows; la app no guarda nombres,
-  correos ni asuntos.
-- Conexiones a Internet: Microsoft Graph (si inicias sesión), [Open-Meteo](https://open-meteo.com) (Tiempo),
-  [Frankfurter](https://frankfurter.dev) (monedas de la calculadora) y el ping del widget Red.
+- Everything is stored **on your PC**, in `%LOCALAPPDATA%\MiWidgets`. No telemetry, no accounts of its own.
+- The calendar uses Windows sign-in (WAM): Windows keeps the tokens; the app doesn't store names,
+  emails or subjects.
+- Internet connections: Microsoft Graph (if you sign in), [Open-Meteo](https://open-meteo.com) (Weather),
+  [Frankfurter](https://frankfurter.dev) (calculator currencies) and the Network widget's ping.
 
-## 🛠️ Compilar
+## 🛠️ Building
 
-Necesitas el **SDK de .NET 10** y [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
-clonado **junto a** este repositorio (el lector de sensores lo referencia como `..\..\LibreHardwareMonitor`).
+You need the **.NET 10 SDK** and [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
+cloned **next to** this repository (the sensor reader references it as `..\..\LibreHardwareMonitor`).
 
 ```powershell
 foreach ($p in "MiWidgets", "MiWidgets.Sensors") {
@@ -179,13 +182,13 @@ foreach ($p in "MiWidgets", "MiWidgets.Sensors") {
 }
 ```
 
-Arquitectura, formato de los datos, cómo añadir un widget y las comprobaciones sin ventanas (`--preview`, que genera
-todas las capturas de este README con datos inventados): **[docs/DESARROLLO.md](docs/DESARROLLO.md)**.
+Architecture, data format, how to add a widget or a translation, and the windowless checks (`--preview`, which
+renders every screenshot in this README with made-up data): **[docs/DESARROLLO.md](docs/DESARROLLO.md)** (in Spanish).
 
-## 🙏 Gracias a
+## 🙏 Thanks to
 
-[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (sensores) ·
+[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (sensors) ·
 [NAudio](https://github.com/naudio/NAudio) (audio) ·
-[MSAL.NET](https://github.com/AzureAD/microsoft-authentication-library-for-dotnet) (inicio de sesión) ·
-[Open-Meteo](https://open-meteo.com) (tiempo) ·
-[Frankfurter](https://frankfurter.dev) (tipos de cambio del BCE)
+[MSAL.NET](https://github.com/AzureAD/microsoft-authentication-library-for-dotnet) (sign-in) ·
+[Open-Meteo](https://open-meteo.com) (weather) ·
+[Frankfurter](https://frankfurter.dev) (ECB exchange rates)

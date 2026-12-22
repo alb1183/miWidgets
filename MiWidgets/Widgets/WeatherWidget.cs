@@ -16,11 +16,12 @@ namespace MiWidgets;
 /// </summary>
 sealed class WeatherWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("weather", "Tiempo",
-        "El tiempo de tu ciudad ahora y en las próximas horas (Open-Meteo, sin cuenta).", "\uE706", 310,
+    public static readonly WidgetKind Kind = new("weather", L.T("Tiempo"),
+        L.T("El tiempo de tu ciudad ahora y en las próximas horas (Open-Meteo, sin cuenta)."), "\uE706", 310,
         () => new WeatherWidget());
 
-    static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-ES");
+    /// <summary>Culture for dates and numbers shown to the user.</summary>
+    static CultureInfo Shown => L.Culture;
     static readonly TimeSpan Every = TimeSpan.FromMinutes(15);
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
     /// <summary>Last forecast of each place ("lat,lon"), so rebuilding a card does not fetch again.</summary>
@@ -58,11 +59,11 @@ sealed class WeatherWidget : Widget
         if (Stale && !App.PreviewMode) _ = Load();
 
         var data = Data;
-        if (!HasPlace) return Empty("Elige tu ciudad para ver el tiempo.", "Elegir ciudad");
+        if (!HasPlace) return Empty(L.T("Elige tu ciudad para ver el tiempo."), L.T("Elegir ciudad"));
         if (data == null)
-            return Empty(_error != null ? "No se pudo leer el tiempo: " + _error : "Cargando el tiempo…", _error != null ? "Reintentar" : null);
+            return Empty(_error != null ? L.F("No se pudo leer el tiempo: {0}", _error) : L.T("Cargando el tiempo…"), _error != null ? L.T("Reintentar") : null);
 
-        var (header, _, _) = Header(City.ToUpper(Es), $"{Deg(data.Max)} / {Deg(data.Min)}");
+        var (header, _, _) = Header(City.ToUpper(Shown), $"{Deg(data.Max)} / {Deg(data.Min)}");
         var body = new StackPanel { Children = { header } };
 
         // now: icon, big temperature, description and details
@@ -74,9 +75,9 @@ sealed class WeatherWidget : Widget
         desc.TextWrapping = TextWrapping.Wrap; // "Parcialmente nuboso" takes two lines
         desc.TextTrimming = TextTrimming.None;
         var feels = T(12, "NightSecondary");
-        feels.Text = $"Sensación {Deg(data.Feels)}";
+        feels.Text = L.F("Sensación {0}", Deg(data.Feels));
         var wind = T(12, "NightSecondary");
-        wind.Text = $"Viento {data.Wind.ToString("0", Es)} km/h · {data.Humidity} %";
+        wind.Text = L.F("Viento {0} km/h · {1} %", data.Wind.ToString("0", Shown), data.Humidity);
         var details = new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 6, 0, 0), Children = { desc, feels, wind },
@@ -91,7 +92,7 @@ sealed class WeatherWidget : Widget
         foreach (var h in data.Hours.Take(6))
         {
             var label = T(11.5, "NightSecondary", "SmallFont");
-            label.Text = h.Time.ToString("%H", Es) + " h";
+            label.Text = HourLabel(h.Time);
             label.HorizontalAlignment = HorizontalAlignment.Center;
             var hi = new WeatherIcon { Sky = SkyOf(h.Code), Day = h.Day, Width = 24, Height = 24, Margin = new Thickness(0, 4, 0, 3) };
             var temp = T(13.5, "NightText", "TextFont", FontWeights.SemiBold);
@@ -110,9 +111,9 @@ sealed class WeatherWidget : Widget
         // sun and status
         var foot = T(11.5, "NightMuted", "SmallFont");
         var parts = new List<string>();
-        if (data.Sunrise is DateTime sr) parts.Add("Amanece " + sr.ToString("H:mm", Es));
-        if (data.Sunset is DateTime ss) parts.Add("anochece " + ss.ToString("H:mm", Es));
-        if (_error != null) parts.Add("sin conexión, datos de las " + data.Fetched.ToString("H:mm", Es));
+        if (data.Sunrise is DateTime sr) parts.Add(L.F("Amanece {0}", Clock(sr)));
+        if (data.Sunset is DateTime ss) parts.Add(L.F("anochece {0}", Clock(ss)));
+        if (_error != null) parts.Add(L.F("sin conexión, datos de las {0}", Clock(data.Fetched)));
         foot.Text = string.Join(" · ", parts);
         if (_error != null) foot.Foreground = R("NightRed");
         foot.Margin = new Thickness(0, 6, 0, 0);
@@ -120,9 +121,16 @@ sealed class WeatherWidget : Widget
         return body;
     }
 
+    /// <summary>English with a 12-hour clock: "5:57 PM"; otherwise "17:57".</summary>
+    static bool TwelveHour => L.Lang == "en" && L.Culture.DateTimeFormat.ShortTimePattern.Contains('h');
+    static string Clock(DateTime t) => t.ToString(TwelveHour ? "h:mm tt" : "H:mm", Shown);
+    /// <summary>The next hours: "15 h" (English "3 PM" or "15:00").</summary>
+    static string HourLabel(DateTime t) => TwelveHour ? t.ToString("h tt", Shown)
+        : L.Lang == "en" ? t.ToString("%H", Shown) + ":00" : t.ToString("%H", Shown) + " h";
+
     UIElement Empty(string text, string? button)
     {
-        var (header, _, _) = Header(HasPlace ? City.ToUpper(Es) : "TIEMPO");
+        var (header, _, _) = Header(HasPlace ? City.ToUpper(Shown) : L.T("TIEMPO"));
         var t = T(13.5, "NightSecondary");
         t.TextWrapping = TextWrapping.Wrap;
         t.TextTrimming = TextTrimming.None;
@@ -153,7 +161,7 @@ sealed class WeatherWidget : Widget
         }
         catch (Exception ex)
         {
-            _error = ex is HttpRequestException or TaskCanceledException ? "sin conexión" : ex.Message;
+            _error = ex is HttpRequestException or TaskCanceledException ? L.T("sin conexión") : ex.Message;
             Log.Write("weather_failed " + ex.Message);
         }
         _loading = false;
@@ -187,7 +195,7 @@ sealed class WeatherWidget : Widget
 
     static async Task<List<Place>> Search(string text)
     {
-        var url = "https://geocoding-api.open-meteo.com/v1/search?count=6&language=es&format=json&name=" + Uri.EscapeDataString(text);
+        var url = "https://geocoding-api.open-meteo.com/v1/search?count=6&language=" + L.Lang + "&format=json&name=" + Uri.EscapeDataString(text);
         var json = JsonNode.Parse(await Http.GetStringAsync(url))!;
         var list = new List<Place>();
         foreach (var r in json["results"]?.AsArray() ?? new JsonArray())
@@ -202,9 +210,9 @@ sealed class WeatherWidget : Widget
     /// <summary>A dark dialog: type a city, pick it from Open-Meteo's matches.</summary>
     void ChooseCity()
     {
-        var w = Ui.Dialog(Host, "Ciudad del tiempo", 420);
+        var w = Ui.Dialog(Host, L.T("Ciudad del tiempo"), 420);
         var box = new TextBox { Text = City };
-        var search = new Button { Content = "Buscar", MinWidth = 80, Margin = new Thickness(8, 0, 0, 0), IsDefault = true };
+        var search = new Button { Content = L.T("Buscar"), MinWidth = 80, Margin = new Thickness(8, 0, 0, 0), IsDefault = true };
         var row = new DockPanel { Children = { search, box } };
         DockPanel.SetDock(search, Dock.Right);
         var status = Ui.Label("", 10);
@@ -216,11 +224,11 @@ sealed class WeatherWidget : Widget
             var text = box.Text.Trim();
             if (text.Length < 2) return;
             results.Children.Clear();
-            status.Text = "Buscando…";
+            status.Text = L.T("Buscando…");
             try
             {
                 var places = await Search(text);
-                status.Text = places.Count == 0 ? "No se ha encontrado ninguna ciudad con ese nombre." : "Elige una:";
+                status.Text = places.Count == 0 ? L.T("No se ha encontrado ninguna ciudad con ese nombre.") : L.T("Elige una:");
                 foreach (var p in places)
                 {
                     var name = new TextBlock { Text = p.Name, FontSize = 13.5, FontWeight = FontWeights.SemiBold };
@@ -234,16 +242,16 @@ sealed class WeatherWidget : Widget
                     results.Children.Add(item);
                 }
             }
-            catch (Exception ex) { status.Text = "No se pudo buscar: " + ex.Message; }
+            catch (Exception ex) { status.Text = L.F("No se pudo buscar: {0}", ex.Message); }
         }
         search.Click += (_, _) => Run();
         // Enter searches; "Cerrar" only closes (also with Esc)
-        var buttons = Ui.Buttons(w, "Cerrar", cancelText: null);
+        var buttons = Ui.Buttons(w, L.T("Cerrar"), cancelText: null);
         foreach (var b in buttons.Children.OfType<Button>()) { b.IsDefault = false; b.IsCancel = true; }
         Ui.Chrome(w, new StackPanel
         {
             Margin = new Thickness(20, 16, 20, 18),
-            Children = { Ui.Label("Nombre de la ciudad"), row, status, results, buttons },
+            Children = { Ui.Label(L.T("Nombre de la ciudad")), row, status, results, buttons },
         });
         w.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
         if (w.ShowDialog() != true || picked == null) return;
@@ -256,14 +264,14 @@ sealed class WeatherWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Item("Cambiar ciudad…", "\uE707", ChooseCity));
+        menu.Items.Add(Menus.Item(L.T("Cambiar ciudad…"), "\uE707", ChooseCity));
         if (HasPlace)
-            menu.Items.Add(Menus.Item("Actualizar ahora", "\uE72C", () => { _ = Load(); }));
+            menu.Items.Add(Menus.Item(L.T("Actualizar ahora"), "\uE72C", () => { _ = Load(); }));
     }
 
     // ================= WMO weather codes =================
 
-    static string Deg(double v) => Math.Round(v).ToString("0", Es) + "°";
+    static string Deg(double v) => Math.Round(v).ToString("0", Shown) + "°";
 
     internal static Sky SkyOf(int code) => code switch
     {
@@ -280,30 +288,30 @@ sealed class WeatherWidget : Widget
 
     static string Describe(int code) => code switch
     {
-        0 => "Despejado",
-        1 => "Casi despejado",
-        2 => "Parcialmente nuboso",
-        3 => "Nublado",
-        45 => "Niebla",
-        48 => "Niebla con escarcha",
-        51 => "Llovizna débil",
-        53 => "Llovizna",
-        55 => "Llovizna intensa",
-        56 or 57 => "Llovizna helada",
-        61 => "Lluvia débil",
-        63 => "Lluvia",
-        65 => "Lluvia fuerte",
-        66 or 67 => "Lluvia helada",
-        71 => "Nieve débil",
-        73 => "Nieve",
-        75 => "Nieve intensa",
-        77 => "Granizo fino",
-        80 => "Chubascos débiles",
-        81 => "Chubascos",
-        82 => "Chubascos fuertes",
-        85 or 86 => "Chubascos de nieve",
-        95 => "Tormenta",
-        96 or 99 => "Tormenta con granizo",
+        0 => L.T("Despejado"),
+        1 => L.T("Casi despejado"),
+        2 => L.T("Parcialmente nuboso"),
+        3 => L.T("Nublado"),
+        45 => L.T("Niebla"),
+        48 => L.T("Niebla con escarcha"),
+        51 => L.T("Llovizna débil"),
+        53 => L.T("Llovizna"),
+        55 => L.T("Llovizna intensa"),
+        56 or 57 => L.T("Llovizna helada"),
+        61 => L.T("Lluvia débil"),
+        63 => L.T("Lluvia"),
+        65 => L.T("Lluvia fuerte"),
+        66 or 67 => L.T("Lluvia helada"),
+        71 => L.T("Nieve débil"),
+        73 => L.T("Nieve"),
+        75 => L.T("Nieve intensa"),
+        77 => L.T("Granizo fino"),
+        80 => L.T("Chubascos débiles"),
+        81 => L.T("Chubascos"),
+        82 => L.T("Chubascos fuertes"),
+        85 or 86 => L.T("Chubascos de nieve"),
+        95 => L.T("Tormenta"),
+        96 or 99 => L.T("Tormenta con granizo"),
         _ => "—",
     };
 

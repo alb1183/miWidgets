@@ -73,7 +73,7 @@ public class SoundboardConfig
         {
             // keep a copy of the broken file so nothing is lost
             try { File.Copy(FilePath, FilePath + ".broken", true); } catch { }
-            Ui.Warn(null, "No se pudo leer la configuración:\n" + ex.Message);
+            Ui.Warn(null, L.F("No se pudo leer la configuración:\n{0}", ex.Message));
         }
 
         // first run: copy the standalone Soundboard's data, else Amplitude's, else start empty
@@ -96,7 +96,7 @@ public class SoundboardConfig
         }
         catch (Exception ex)
         {
-            Ui.Warn(null, "No se pudieron importar los datos del Soundboard:\n" + ex.Message);
+            Ui.Warn(null, L.F("No se pudieron importar los datos del Soundboard:\n{0}", ex.Message));
             return null;
         }
     }
@@ -123,7 +123,7 @@ public static class AmplitudeImporter
         try { return Available ? Import() : null; }
         catch (Exception ex)
         {
-            Ui.Warn(null, "No se pudo importar desde Amplitude:\n" + ex.Message);
+            Ui.Warn(null, L.F("No se pudo importar desde Amplitude:\n{0}", ex.Message));
             return null;
         }
     }

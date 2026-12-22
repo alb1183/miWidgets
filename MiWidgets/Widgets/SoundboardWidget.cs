@@ -16,7 +16,7 @@ namespace MiWidgets;
 sealed class SoundboardWidget : Widget
 {
     public static readonly WidgetKind Kind = new("soundboard", "Soundboard",
-        "Tus sonidos favoritos (o una carpeta) a un clic, sin abrir la ventana.", "\uE8D6", 300, () => new SoundboardWidget());
+        L.T("Tus sonidos favoritos (o una carpeta) a un clic, sin abrir la ventana."), "\uE8D6", 300, () => new SoundboardWidget());
 
     const double Gap = 6;
     readonly Dictionary<Sound, Border> _buttons = new();
@@ -45,11 +45,11 @@ sealed class SoundboardWidget : Widget
             ? folder.Sounds.OrderBy(s => s.Row).ThenBy(s => s.Col).ToList()
             : Soundboard.Favorites();
 
-        var (header, _, _) = Header(folder?.Name.ToUpperInvariant() ?? "FAVORITOS", sounds.Count.ToString());
+        var (header, _, _) = Header(folder?.Name.ToUpperInvariant() ?? L.T("FAVORITOS"), sounds.Count.ToString());
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, -4, -6, 0) };
-        var stop = IconButton("\uE71A", "Parar todo");
+        var stop = IconButton("\uE71A", L.T("Parar todo"));
         stop.Click += (_, _) => Soundboard.StopAll();
-        var open = IconButton("\uE8A7", "Abrir Soundboard");
+        var open = IconButton("\uE8A7", L.T("Abrir Soundboard"));
         open.Click += (_, _) => Soundboard.Open();
         buttons.Children.Add(stop);
         buttons.Children.Add(open);
@@ -65,10 +65,10 @@ sealed class SoundboardWidget : Widget
             empty.TextTrimming = TextTrimming.None;
             empty.Margin = new Thickness(0, 4, 0, 2);
             empty.Text = folder != null
-                ? "Esta carpeta está vacía."
+                ? L.T("Esta carpeta está vacía.")
                 : Source != ""
-                    ? $"La carpeta «{Source}» ya no existe. Elige otra con el clic derecho."
-                    : "Abre el Soundboard y marca sonidos con «Añadir a favoritos» (clic derecho) para tenerlos aquí.";
+                    ? L.F("La carpeta «{0}» ya no existe. Elige otra con el clic derecho.", Source)
+                    : L.T("Abre el Soundboard y marca sonidos con «Añadir a favoritos» (clic derecho) para tenerlos aquí.");
             return new StackPanel { Children = { header, empty } };
         }
 
@@ -116,7 +116,7 @@ sealed class SoundboardWidget : Widget
             content.Children.Add(new TextBlock
             {
                 Text = "\uE7BA", FontFamily = Ui.Icons, FontSize = 11, Margin = new Thickness(5),
-                Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xA0, 0x40)), ToolTip = "No se encuentra el archivo de audio",
+                Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xA0, 0x40)), ToolTip = L.T("No se encuentra el archivo de audio"),
                 HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             });
 
@@ -138,9 +138,9 @@ sealed class SoundboardWidget : Widget
         {
             // the sound's own items, then the card's menu
             menu.Items.Clear();
-            menu.Items.Add(Menus.Item("Reproducir", "\uE768", () => Soundboard.Play(s)));
-            menu.Items.Add(Menus.Item("Detener", "\uE71A", () => Soundboard.Audio.Stop(s)));
-            menu.Items.Add(Menus.Item(s.Favorite ? "Quitar de favoritos" : "Añadir a favoritos", s.Favorite ? "\uE8D9" : "\uE734",
+            menu.Items.Add(Menus.Item(L.T("Reproducir"), "\uE768", () => Soundboard.Play(s)));
+            menu.Items.Add(Menus.Item(L.T("Detener"), "\uE71A", () => Soundboard.Audio.Stop(s)));
+            menu.Items.Add(Menus.Item(s.Favorite ? L.T("Quitar de favoritos") : L.T("Añadir a favoritos"), s.Favorite ? "\uE8D9" : "\uE734",
                 () => Soundboard.SetFavorite(s, !s.Favorite)));
             menu.Items.Add(new Separator());
             Host?.FillMenu(menu, clear: false);
@@ -171,18 +171,18 @@ sealed class SoundboardWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Item("Parar todo", "\uE71A", Soundboard.StopAll));
-        menu.Items.Add(Menus.Item("Abrir Soundboard", "\uE8D6", Soundboard.Open));
+        menu.Items.Add(Menus.Item(L.T("Parar todo"), "\uE71A", Soundboard.StopAll));
+        menu.Items.Add(Menus.Item(L.T("Abrir Soundboard"), "\uE8D6", Soundboard.Open));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Menus.Check("Mostrar favoritos", Source == "", () => { Set("folder", ""); Rebuild(); }));
+        menu.Items.Add(Menus.Check(L.T("Mostrar favoritos"), Source == "", () => { Set("folder", ""); Rebuild(); }));
         foreach (var f in Soundboard.Config.Folders)
         {
             var name = f.Name;
-            menu.Items.Add(Menus.Check("Carpeta: " + name, Source == name, () => { Set("folder", name); Rebuild(); }));
+            menu.Items.Add(Menus.Check(L.F("Carpeta: {0}", name), Source == name, () => { Set("folder", name); Rebuild(); }));
         }
         menu.Items.Add(new Separator());
         foreach (var n in new[] { 2, 3, 4 })
-            menu.Items.Add(Menus.Check($"{n} columnas", Columns == n, () => { Set("columns", n); Rebuild(); }));
+            menu.Items.Add(Menus.Check(L.F("{0} columnas", n), Columns == n, () => { Set("columns", n); Rebuild(); }));
     }
 
     ImageSource? LoadImage(string path)

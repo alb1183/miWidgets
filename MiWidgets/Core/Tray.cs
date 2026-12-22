@@ -43,16 +43,16 @@ sealed class Tray : IDisposable
     void ShowMenu()
     {
         _menu.Items.Clear();
-        _menu.Items.Add(Item("Abrir MiWidgets", "\uE8A7", () => OpenMain?.Invoke()));
-        _menu.Items.Add(Item("Añadir widget…", "\uE710", () => OpenGallery?.Invoke()));
+        _menu.Items.Add(Item(L.T("Abrir MiWidgets"), "\uE8A7", () => OpenMain?.Invoke()));
+        _menu.Items.Add(Item(L.T("Añadir widget…"), "\uE710", () => OpenGallery?.Invoke()));
         bool hidden = WidgetsHidden?.Invoke() ?? false;
-        _menu.Items.Add(Item(hidden ? "Mostrar widgets" : "Ocultar widgets", hidden ? "\uE7B3" : "\uED1A", () => ToggleWidgets?.Invoke()));
+        _menu.Items.Add(Item(hidden ? L.T("Mostrar widgets") : L.T("Ocultar widgets"), hidden ? "\uE7B3" : "\uED1A", () => ToggleWidgets?.Invoke()));
         _menu.Items.Add(new Separator());
         _menu.Items.Add(Item("Soundboard", "\uE8D6", () => OpenSoundboard?.Invoke()));
-        _menu.Items.Add(Item("Parar sonidos", "\uE71A", () => StopSounds?.Invoke()));
-        _menu.Items.Add(Item("Monitor de hardware", "\uE9D9", () => OpenMonitor?.Invoke()));
+        _menu.Items.Add(Item(L.T("Parar sonidos"), "\uE71A", () => StopSounds?.Invoke()));
+        _menu.Items.Add(Item(L.T("Monitor de hardware"), "\uE9D9", () => OpenMonitor?.Invoke()));
         _menu.Items.Add(new Separator());
-        _menu.Items.Add(Item("Salir", "\uE7E8", App.Quit));
+        _menu.Items.Add(Item(L.T("Salir"), "\uE7E8", App.Quit));
 
         _menu.Placement = System.Windows.Controls.Primitives.PlacementMode.AbsolutePoint;
         var p = Forms.Control.MousePosition;

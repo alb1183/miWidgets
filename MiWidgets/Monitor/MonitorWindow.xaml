@@ -1,7 +1,8 @@
 <Window x:Class="MiWidgets.Monitor.MonitorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Monitor de hardware" Width="1180" Height="760" MinWidth="720" MinHeight="420"
+        xmlns:l="clr-namespace:MiWidgets"
+        Title="{l:T 'Monitor de hardware'}" Width="1180" Height="760" MinWidth="720" MinHeight="420"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}"
         Icon="/app.ico" FontFamily="Segoe UI Variable Text, Segoe UI"
         Closing="Window_Closing" StateChanged="Window_StateChanged">
@@ -27,7 +28,7 @@
                         <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="{DynamicResource Fg}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <TextBlock Text="Monitor de hardware" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{l:T 'Monitor de hardware'}" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- status -->
@@ -37,7 +38,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="StatusIcon" Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="12"
                                        Foreground="{DynamicResource FgDim}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock x:Name="StatusText" Text="Detectando hardware…" FontSize="12"
+                            <TextBlock x:Name="StatusText" Text="{l:T 'Detectando hardware…'}" FontSize="12"
                                        Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
@@ -45,17 +46,17 @@
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                     <Button x:Name="WidgetButton" Click="Widget_Click" WindowChrome.IsHitTestVisibleInChrome="True"
-                            ToolTip="Poner el widget de sensores en el escritorio, o mostrar dónde está" Margin="0,0,6,0">
+                            ToolTip="{l:T 'Poner el widget de sensores en el escritorio, o mostrar dónde está'}" Margin="0,0,6,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7C4;" FontFamily="{StaticResource Icons}" FontSize="13" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="WidgetButtonText" Text="Añadir widget" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="WidgetButtonText" Text="{l:T 'Añadir widget'}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Click="ResetMinMax_Click" WindowChrome.IsHitTestVisibleInChrome="True"
-                            ToolTip="Restablecer mínimos y máximos" Padding="9,8" Margin="0,0,6,0">
+                            ToolTip="{l:T 'Restablecer mínimos y máximos'}" Padding="9,8" Margin="0,0,6,0">
                         <TextBlock Text="&#xE72C;" FontFamily="{StaticResource Icons}" FontSize="14"/>
                     </Button>
-                    <Button Click="Settings_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Ajustes" Padding="9,8">
+                    <Button Click="Settings_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:T 'Ajustes'}" Padding="9,8">
                         <TextBlock Text="&#xE713;" FontFamily="{StaticResource Icons}" FontSize="14"/>
                     </Button>
                 </StackPanel>
@@ -71,14 +72,14 @@
             <!-- ============ hardware list ============ -->
             <Border DockPanel.Dock="Left" Width="240" Background="{DynamicResource Panel}" Padding="10,6,10,10">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="HARDWARE" Foreground="{DynamicResource FgDim}" FontSize="11"
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T 'HARDWARE'}" Foreground="{DynamicResource FgDim}" FontSize="11"
                                FontWeight="SemiBold" Margin="8,6,0,8"/>
                     <Border DockPanel.Dock="Bottom" CornerRadius="6" Background="{DynamicResource Tile}" Padding="10,9" Margin="0,8,0,0">
                         <DockPanel>
                             <TextBlock Text="&#xE734;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="{DynamicResource NightGold}"
                                        VerticalAlignment="Top" Margin="0,1,9,0"/>
                             <TextBlock x:Name="WidgetHint" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource FgDim}"
-                                       Text="Marca un sensor con la estrella para verlo en el widget."/>
+                                       Text="{l:T 'Marca un sensor con la estrella para verlo en el widget.'}"/>
                         </DockPanel>
                     </Border>
                     <ListBox x:Name="HardwareList" Background="Transparent" BorderThickness="0"

@@ -20,9 +20,11 @@ static class Preview
         var cfg = new AppConfig();
         foreach (var kind in Catalog.All) cfg.Widgets.Add(new WidgetState { Kind = kind.Id });
         var note = cfg.Widgets.First(w => w.Kind == "notes");
-        note.Settings["text"] = "Comprar pilas para el mando\nLlamar a Marta el martes\n\nIdeas de widgets: pomodoro, fase lunar, portapapeles…";
+        note.Settings["text"] = P("Comprar pilas para el mando\nLlamar a Marta el martes\n\nIdeas de widgets: pomodoro, fase lunar, portapapeles…",
+            "Buy batteries for the remote\nCall Martha on Tuesday\n\nWidget ideas: pomodoro, moon phase, clipboard…",
+            "Acheter des piles pour la télécommande\nAppeler Marthe mardi\n\nIdées de widgets\u00A0: pomodoro, phase de la lune, presse-papiers…");
         cfg.Widgets.Add(new WidgetState { Kind = "notes", Topmost = true });
-        cfg.Widgets.Last().Settings["title"] = "PENDIENTES";
+        cfg.Widgets.Last().Settings["title"] = P("PENDIENTES", "TO DO", "À FAIRE");
         cfg.Widgets.Add(new WidgetState { Kind = "soundboard", Settings = { ["folder"] = "Memes" } });
         cfg.Widgets.First(w => w.Kind == "clock").Settings["seconds"] = true;
         Sounds.Soundboard.UseForPreview(FakeBoard());
@@ -32,15 +34,15 @@ static class Preview
         WeatherWidget.UseForPreview(cfg.Widgets.First(w => w.Kind == "weather"), "Murcia", 37.987, -1.13);
         // a second graph: one sensor, big number
         cfg.Widgets.Add(new WidgetState { Kind = "sensorgraph", Settings = { ["sensors"] = "/gpu-nvidia/0/load/0", ["minutes"] = 5 } });
-        Media.MediaHub.UseForPreview(new Media.NowPlaying("Spotify.exe", "Spotify", "Noches de verano en la azotea", "Carmen Vidal",
-            "Mediterráneo", FakeCover(), true, true, true, true, true,
+        Media.MediaHub.UseForPreview(new Media.NowPlaying("Spotify.exe", "Spotify", P("Noches de verano en la azotea", "Summer nights on the rooftop", "Nuits d’été sur le toit"), "Carmen Vidal",
+            P("Mediterráneo", "Mediterranean", "Méditerranée"), FakeCover(), true, true, true, true, true,
             TimeSpan.FromSeconds(83), TimeSpan.FromSeconds(227), DateTime.UtcNow, 1.0));
         Calc.Rates.UseForPreview();
         var calc = new WidgetState { Kind = "calculator" };
         calc.Settings["history"] = new System.Text.Json.Nodes.JsonArray(
-            new System.Text.Json.Nodes.JsonObject { ["line"] = "1.250 * 1,21", ["text"] = "1.512,5", ["copy"] = "1512,5", ["n"] = 1512.5 },
-            new System.Text.Json.Nodes.JsonObject { ["line"] = "5 GB en MB", ["text"] = "5.120 MB", ["copy"] = "5120", ["n"] = 5120 },
-            new System.Text.Json.Nodes.JsonObject { ["line"] = "días hasta 15/03", ["text"] = "85 días", ["copy"] = "85", ["n"] = 85 });
+            new System.Text.Json.Nodes.JsonObject { ["line"] = P("1.250 * 1,21", "1,250 * 1.21", "1 250 * 1,21"), ["text"] = P("1.512,5", "1,512.5", "1\u202F512,5"), ["copy"] = P("1512,5", "1512.5", "1512,5"), ["n"] = 1512.5 },
+            new System.Text.Json.Nodes.JsonObject { ["line"] = P("5 GB en MB", "5 GB in MB", "5 Go en Mo"), ["text"] = P("5.120 MB", "5,120 MB", "5\u202F120 Mo"), ["copy"] = "5120", ["n"] = 5120 },
+            new System.Text.Json.Nodes.JsonObject { ["line"] = P("días hasta 15/03", "days until 3/15", "jours jusqu'au 15/03"), ["text"] = P("85 días", "85 days", "85 jours"), ["copy"] = "85", ["n"] = 85 });
         cfg.Widgets.Add(calc);
         cfg.Widgets.Add(new WidgetState { Kind = "calculator", Settings = { ["keypad"] = false } });
         Tasks.TaskStore.UseForPreview(FakeTasks());
@@ -67,7 +69,7 @@ static class Preview
             try
             {
                 var calcs = cfg.Widgets.Where(w => w.Kind == "calculator").Select(w => widgets.HostOf(w)?.Widget).OfType<CalculatorWidget>().ToList();
-                if (calcs.Count == 3) { calcs[0].Type("(1.250 + 380) * 3"); calcs[2].Type("100 USD en EUR"); }
+                if (calcs.Count == 3) { calcs[0].Type(P("(1.250 + 380) * 3", "(1,250 + 380) * 3", "(1 250 + 380) * 3")); calcs[2].Type(P("100 USD en EUR", "100 USD in EUR", "100 USD en EUR")); }
                 foreach (var page in new[] { "gallery", "tools", "themes", "settings" })
                 {
                     main.ShowAndActivate(page);
@@ -176,6 +178,9 @@ static class Preview
         timer.Start();
     }
 
+    /// <summary>Made-up data in the preview language (`--lang`), so the README screenshots of each language match.</summary>
+    static string P(string es, string en, string fr) => L.Lang switch { "en" => en, "fr" => fr, _ => es };
+
     /// <summary>An hour of made-up readings for the "Gráfica de sensores" widget.</summary>
     static void SeedLongHistory()
     {
@@ -242,15 +247,15 @@ static class Preview
     {
         var media = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Media");
         var files = Directory.Exists(media) ? Directory.GetFiles(media, "*.wav").OrderBy(f => f).Take(14).ToArray() : [];
-        var cfg = new Sounds.SoundboardConfig { Rows = 4, Columns = 6, LastFolder = "Sistema" };
-        var system = new Sounds.Folder { Name = "Sistema" };
+        var cfg = new Sounds.SoundboardConfig { Rows = 4, Columns = 6, LastFolder = P("Sistema", "System", "Système") };
+        var system = new Sounds.Folder { Name = P("Sistema", "System", "Système") };
         for (int i = 0; i < files.Length; i++)
             system.Sounds.Add(new Sounds.Sound
             {
                 Name = Path.GetFileNameWithoutExtension(files[i]).Replace("Windows ", ""), AudioPath = files[i],
                 Row = i / 6, Col = i % 6, Favorite = i % 3 == 0,
             });
-        system.Sounds.Add(new Sounds.Sound { Name = "Falta el archivo", AudioPath = @"C:\no\existe.mp3", Row = 3, Col = 0, Favorite = true });
+        system.Sounds.Add(new Sounds.Sound { Name = P("Falta el archivo", "Missing file", "Fichier absent"), AudioPath = @"C:\no\existe.mp3", Row = 3, Col = 0, Favorite = true });
         cfg.Folders.Add(system);
         cfg.Folders.Add(new Sounds.Folder { Name = "Memes" });
         return cfg;
@@ -259,9 +264,9 @@ static class Preview
     /// <summary>A made-up week around now: something running, later today, the coming days, a birthday.</summary>
     static (List<Agenda.CalendarInfo>, List<Agenda.CalendarEvent>) FakeAgenda()
     {
-        var work = new Agenda.CalendarInfo("cal-1", "Calendario", Agenda.AgendaModel.ColorFor("#378ADD", 0));
-        var home = new Agenda.CalendarInfo("cal-2", "Casa", Agenda.AgendaModel.ColorFor("#1D9E75", 1));
-        var birthdays = new Agenda.CalendarInfo("cal-3", "Cumpleaños", Agenda.AgendaModel.ColorFor("#D4537E", 4));
+        var work = new Agenda.CalendarInfo("cal-1", P("Calendario", "Calendar", "Calendrier"), Agenda.AgendaModel.ColorFor("#378ADD", 0));
+        var home = new Agenda.CalendarInfo("cal-2", P("Casa", "Home", "Maison"), Agenda.AgendaModel.ColorFor("#1D9E75", 1));
+        var birthdays = new Agenda.CalendarInfo("cal-3", P("Cumpleaños", "Birthdays", "Anniversaires"), Agenda.AgendaModel.ColorFor("#D4537E", 4));
         var today = DateTime.Today;
         var now = DateTime.Now;
         var events = new List<Agenda.CalendarEvent>();
@@ -270,17 +275,17 @@ static class Preview
         void AllDay(Agenda.CalendarInfo c, string subject, DateTime day, int days = 1) =>
             events.Add(new(c.Id, c.Color, subject, true, null, null, day, day.AddDays(days - 1), "", ""));
         var hour = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0);
-        Timed(work, "Revisión del proyecto", hour.AddHours(-3), 1);
-        Timed(work, "Reunión de equipo", hour.AddMinutes(-15), 1, "https://teams.microsoft.com/l/meetup-join/x");
-        Timed(home, "Recoger el paquete", hour.AddHours(2), 0.5, "Correos");
-        Timed(home, "Cena con Lucía", today.AddDays(1).AddHours(21), 2, "La Tagliatella");
-        AllDay(birthdays, "Cumpleaños de Marta", today.AddDays(2));
-        Timed(work, "Dentista", today.AddDays(3).AddHours(17.5), 1, "Clínica Dental Sur");
-        Timed(work, "Entrega del informe", today.AddDays(4).AddHours(10), 1);
-        AllDay(home, "Viaje a Granada", today.AddDays(5), 3);
-        Timed(home, "Partido de pádel", today.AddDays(9).AddHours(19), 1.5);
-        Timed(work, "Formación", today.AddDays(-6).AddHours(9), 3);
-        AllDay(birthdays, "Cumpleaños de Javi", today.AddDays(-11));
+        Timed(work, P("Revisión del proyecto", "Project review", "Revue du projet"), hour.AddHours(-3), 1);
+        Timed(work, P("Reunión de equipo", "Team meeting", "Réunion d’équipe"), hour.AddMinutes(-15), 1, "https://teams.microsoft.com/l/meetup-join/x");
+        Timed(home, P("Recoger el paquete", "Pick up the parcel", "Retirer le colis"), hour.AddHours(2), 0.5, P("Correos", "Post office", "La Poste"));
+        Timed(home, P("Cena con Lucía", "Dinner with Lucy", "Dîner avec Lucie"), today.AddDays(1).AddHours(21), 2, "La Tagliatella");
+        AllDay(birthdays, P("Cumpleaños de Marta", "Martha’s birthday", "Anniversaire de Marthe"), today.AddDays(2));
+        Timed(work, P("Dentista", "Dentist", "Dentiste"), today.AddDays(3).AddHours(17.5), 1, P("Clínica Dental Sur", "South Dental Clinic", "Cabinet dentaire Sud"));
+        Timed(work, P("Entrega del informe", "Report due", "Remise du rapport"), today.AddDays(4).AddHours(10), 1);
+        AllDay(home, P("Viaje a Granada", "Trip to Granada", "Voyage à Grenade"), today.AddDays(5), 3);
+        Timed(home, P("Partido de pádel", "Padel match", "Match de padel"), today.AddDays(9).AddHours(19), 1.5);
+        Timed(work, P("Formación", "Training", "Formation"), today.AddDays(-6).AddHours(9), 3);
+        AllDay(birthdays, P("Cumpleaños de Javi", "Jamie’s birthday", "Anniversaire de Julien"), today.AddDays(-11));
         return ([work, home, birthdays], events);
     }
 
@@ -317,7 +322,7 @@ static class Preview
         S(gpu, "/fan/0", "GPU Fan 1", "Fan", 1730);
         S(gpu, "/control/0", "GPU Fan 1", "Control", 58);
         S(gpu, "/power/0", "GPU Package", "Power", 212);
-        var ram = Hw("/ram", "Memoria genérica", "Memory");
+        var ram = Hw("/ram", P("Memoria genérica", "Generic Memory", "Mémoire générique"), "Memory");
         S(ram, "/load/0", "Memory", "Load", 47);
         S(ram, "/data/0", "Memory Used", "Data", 15.1f * 1024 * 1024 * 1024);
         var disk = Hw("/nvme/0", "Samsung SSD 980 PRO 1TB", "Storage");

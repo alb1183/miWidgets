@@ -10,7 +10,7 @@ namespace MiWidgets.Sounds;
 /// <summary>The soundboard tool (the standalone Soundboard's main window, L:\Claude\soundboard).</summary>
 public partial class SoundboardWindow : Window
 {
-    const string DefaultDeviceLabel = "Predeterminado del sistema";
+    static string DefaultDeviceLabel => L.T("Predeterminado del sistema");
     const string DragFormat = "MiWidgets.Sounds.Sound";
 
     public static readonly string[] AudioExts = { ".mp3", ".ogg", ".wav", ".flac", ".m4a", ".aac", ".wma" };
@@ -67,7 +67,7 @@ public partial class SoundboardWindow : Window
     void Save()
     {
         try { if (!App.PreviewMode) _cfg.Save(); }
-        catch (Exception ex) { Ui.Warn(this, "No se pudo guardar:\n" + ex.Message); }
+        catch (Exception ex) { Ui.Warn(this, L.F("No se pudo guardar:\n{0}", ex.Message)); }
         _saving = true;
         try { Soundboard.NotifyChanged(); }
         finally { _saving = false; }
@@ -213,11 +213,11 @@ public partial class SoundboardWindow : Window
     {
         while (true)
         {
-            var name = PromptWindow.Ask(this, title, "Nombre de la carpeta:", initial)?.Trim();
+            var name = PromptWindow.Ask(this, title, L.T("Nombre de la carpeta:"), initial)?.Trim();
             if (string.IsNullOrEmpty(name)) return null;
             if (_cfg.Folders.Any(f => f != except && f.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             {
-                Ui.Warn(this, "Ya existe una carpeta con ese nombre.");
+                Ui.Warn(this, L.T("Ya existe una carpeta con ese nombre."));
                 initial = name;
                 continue;
             }
@@ -227,7 +227,7 @@ public partial class SoundboardWindow : Window
 
     void AddFolder_Click(object sender, RoutedEventArgs e)
     {
-        var name = AskFolderName("Nueva carpeta", "", null);
+        var name = AskFolderName(L.T("Nueva carpeta"), "", null);
         if (name == null) return;
         var f = new Folder { Name = name };
         _cfg.Folders.Add(f);
@@ -238,7 +238,7 @@ public partial class SoundboardWindow : Window
     void RenameFolder_Click(object sender, RoutedEventArgs e)
     {
         if (Current is not { } f) return;
-        var name = AskFolderName("Renombrar carpeta", f.Name, f);
+        var name = AskFolderName(L.T("Renombrar carpeta"), f.Name, f);
         if (name == null) return;
         f.Name = name;
         _cfg.LastFolder = name;
@@ -269,9 +269,9 @@ public partial class SoundboardWindow : Window
     {
         if (Current is not { } f) return;
         var msg = f.Sounds.Count == 0
-            ? $"¿Eliminar la carpeta \"{f.Name}\"?"
-            : $"¿Eliminar la carpeta \"{f.Name}\" y sus {f.Sounds.Count} sonidos?\n(Los archivos de audio no se borran del disco.)";
-        if (!Ui.Confirm(this, msg, "Eliminar carpeta", "Eliminar"))
+            ? L.F("¿Eliminar la carpeta \"{0}\"?", f.Name)
+            : L.F("¿Eliminar la carpeta \"{0}\" y sus {1} sonidos?\n(Los archivos de audio no se borran del disco.)", f.Name, f.Sounds.Count);
+        if (!Ui.Confirm(this, msg, L.T("Eliminar carpeta"), L.T("Eliminar")))
             return;
         int i = _cfg.Folders.IndexOf(f);
         _cfg.Folders.Remove(f);
@@ -297,7 +297,7 @@ public partial class SoundboardWindow : Window
             var src = _cfg.Folders.First(f => f.Sounds.Contains(s));
             if (src == target) return;
             var free = target.FirstFree(_cfg.Rows, _cfg.Columns);
-            if (free == null) { Ui.Warn(this, $"La carpeta \"{target.Name}\" está llena."); return; }
+            if (free == null) { Ui.Warn(this, L.F("La carpeta \"{0}\" está llena.", target.Name)); return; }
             src.Sounds.Remove(s);
             (s.Row, s.Col) = free.Value;
             target.Sounds.Add(s);
@@ -365,19 +365,19 @@ public partial class SoundboardWindow : Window
         {
             _tiles[s] = tile;
             tile.ToolTip = s.Name;
-            menu.Items.Add(MenuItem("Reproducir", "\uE768", () => PlaySound(s)));
-            menu.Items.Add(MenuItem("Detener", "\uE71A", () => _audio.Stop(s)));
+            menu.Items.Add(MenuItem(L.T("Reproducir"), "\uE768", () => PlaySound(s)));
+            menu.Items.Add(MenuItem(L.T("Detener"), "\uE71A", () => _audio.Stop(s)));
             menu.Items.Add(new Separator());
-            menu.Items.Add(MenuItem(s.Favorite ? "Quitar de favoritos" : "Añadir a favoritos", s.Favorite ? "\uE8D9" : "\uE734",
+            menu.Items.Add(MenuItem(s.Favorite ? L.T("Quitar de favoritos") : L.T("Añadir a favoritos"), s.Favorite ? "\uE8D9" : "\uE734",
                 () => ToggleFavorite(s)));
-            menu.Items.Add(MenuItem("Editar…", "\uE70F", () => EditSound(s, row, col)));
-            menu.Items.Add(MenuItem("Abrir ubicación del audio", "\uE838", () => OpenInExplorer(s.AudioPath)));
+            menu.Items.Add(MenuItem(L.T("Editar…"), "\uE70F", () => EditSound(s, row, col)));
+            menu.Items.Add(MenuItem(L.T("Abrir ubicación del audio"), "\uE838", () => OpenInExplorer(s.AudioPath)));
             menu.Items.Add(new Separator());
-            menu.Items.Add(MenuItem("Quitar", "\uE74D", () => RemoveSound(s)));
+            menu.Items.Add(MenuItem(L.T("Quitar"), "\uE74D", () => RemoveSound(s)));
         }
         else
         {
-            menu.Items.Add(MenuItem("Añadir sonido…", "\uE710", () => EditSound(null, row, col)));
+            menu.Items.Add(MenuItem(L.T("Añadir sonido…"), "\uE710", () => EditSound(null, row, col)));
         }
         tile.ContextMenu = menu;
 
@@ -460,7 +460,7 @@ public partial class SoundboardWindow : Window
             g.Children.Add(new TextBlock
             {
                 Text = "\uE735", FontFamily = Ui.Icons, FontSize = 13, Margin = new Thickness(0, 7, 8, 0),
-                Foreground = Ui.Res("NightGold"), ToolTip = "Favorito: sale en el widget del escritorio",
+                Foreground = Ui.Res("NightGold"), ToolTip = L.T("Favorito: sale en el widget del escritorio"),
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 6, ShadowDepth = 0, Opacity = 0.8 },
             });
@@ -473,7 +473,7 @@ public partial class SoundboardWindow : Window
                 Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Margin = new Thickness(5),
                 Background = new SolidColorBrush(Color.FromArgb(0xDD, 0x20, 0x20, 0x24)),
                 HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
-                ToolTip = "No se encuentra el archivo de audio",
+                ToolTip = L.T("No se encuentra el archivo de audio"),
                 Child = new TextBlock
                 {
                     Text = "\uE7BA", FontFamily = Ui.Icons, FontSize = 12,
@@ -667,7 +667,7 @@ public partial class SoundboardWindow : Window
                 Row = pos.Value.Item1, Col = pos.Value.Item2,
             });
         }
-        if (skipped > 0) Ui.Warn(this, $"No caben {skipped} sonido(s): la carpeta está llena.");
+        if (skipped > 0) Ui.Warn(this, L.F("No caben {0} sonido(s): la carpeta está llena.", skipped));
     }
 
     /// <summary>Picks an image next to the audio file with the same name, if any.</summary>
@@ -694,7 +694,7 @@ public partial class SoundboardWindow : Window
         }
         catch (Exception ex)
         {
-            Ui.Warn(this, ex.Message, "No se puede reproducir");
+            Ui.Warn(this, ex.Message, L.T("No se puede reproducir"));
         }
     }
 
@@ -717,7 +717,7 @@ public partial class SoundboardWindow : Window
 
     void RemoveSound(Sound s)
     {
-        if (!Ui.Confirm(this, $"¿Quitar \"{s.Name}\"?\n(El archivo de audio no se borra del disco.)", "Quitar sonido", "Quitar")) return;
+        if (!Ui.Confirm(this, L.F("¿Quitar \"{0}\"?\n(El archivo de audio no se borra del disco.)", s.Name), L.T("Quitar sonido"), L.T("Quitar"))) return;
         _audio.Stop(s);
         foreach (var f in _cfg.Folders) f.Sounds.Remove(s);
         BuildBoard();

@@ -54,7 +54,7 @@ public class AudioEngine
     public void Play(Sound s, float? volumeOverride = null)
     {
         if (!File.Exists(s.AudioPath))
-            throw new FileNotFoundException("No se encuentra el archivo de audio:\n" + s.AudioPath);
+            throw new FileNotFoundException(L.F("No se encuentra el archivo de audio:\n{0}", s.AudioPath));
 
         var reader = OpenReader(s.AudioPath);
         try

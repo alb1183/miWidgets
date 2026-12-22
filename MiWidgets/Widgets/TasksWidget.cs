@@ -15,13 +15,14 @@ namespace MiWidgets;
 /// </summary>
 sealed class TasksWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("tasks", "Tareas",
-        "Lista de pendientes con grupos por #cliente y colores.", "\uE9D5", 290, () => new TasksWidget())
+    public static readonly WidgetKind Kind = new("tasks", L.T("Tareas"),
+        L.T("Lista de pendientes con grupos por #cliente y colores."), "\uE9D5", 290, () => new TasksWidget())
     {
         Resizable = true, Height = 380, MinWidth = 220, MinHeight = 170,
     };
 
     const string DragFormat = "MiWidgets.Task";
+    /// <summary>Parsing typed dates (d/M/yyyy in every language).</summary>
     static readonly CultureInfo Es = new("es-ES");
 
     readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromMinutes(30) };
@@ -60,7 +61,7 @@ sealed class TasksWidget : Widget
             _clock.Start();
         }
 
-        var (header, _, chip) = Header(Filter == "" ? "TAREAS" : Filter.ToUpper(Es), "0");
+        var (header, _, chip) = Header(Filter == "" ? L.T("TAREAS") : Filter.ToUpper(L.Culture), "0");
         _count = chip;
         header.Margin = new Thickness(0, 0, 0, 8);
         DockPanel.SetDock(header, Dock.Top);
@@ -73,7 +74,7 @@ sealed class TasksWidget : Widget
             AcceptsReturn = false, VerticalAlignment = VerticalAlignment.Center,
         };
         var placeholder = T(13.5, "NightMuted");
-        placeholder.Text = Filter == "" ? "Nueva tarea…   #grupo" : "Nueva tarea…";
+        placeholder.Text = Filter == "" ? L.T("Nueva tarea…   #grupo") : L.T("Nueva tarea…");
         placeholder.IsHitTestVisible = false;
         placeholder.Margin = new Thickness(2, 0, 0, 0);
         placeholder.VerticalAlignment = VerticalAlignment.Center;
@@ -91,7 +92,7 @@ sealed class TasksWidget : Widget
         plus.VerticalAlignment = VerticalAlignment.Center;
         plus.Margin = new Thickness(0, 0, 9, 0);
         plus.Cursor = Cursors.Hand;
-        plus.ToolTip = "Añadir";
+        plus.ToolTip = L.T("Añadir");
         Clickable(plus, AddTyped);
         var inputRow = new DockPanel { Children = { plus, new Grid { Children = { _input, placeholder } } } };
         DockPanel.SetDock(plus, Dock.Left);
@@ -145,8 +146,8 @@ sealed class TasksWidget : Widget
             empty.TextWrapping = TextWrapping.Wrap;
             empty.Margin = new Thickness(2, 4, 0, 4);
             empty.Text = TaskStore.All.Count == 0
-                ? "No hay tareas. Escribe arriba y pulsa Enter; con #nombre van a un grupo."
-                : "Nada pendiente.";
+                ? L.T("No hay tareas. Escribe arriba y pulsa Enter; con #nombre van a un grupo.")
+                : L.T("Nada pendiente.");
             _list.Children.Add(empty);
         }
         else if (filter != "")
@@ -183,7 +184,7 @@ sealed class TasksWidget : Widget
         arrow.VerticalAlignment = VerticalAlignment.Center;
         arrow.Width = 14;
         var name = T(11.5, "NightGold", "TextFont", FontWeights.SemiBold);
-        name.Text = group.ToUpper(Es);
+        name.Text = group.ToUpper(L.Culture);
         if (TaskStore.ColorOf(TaskStore.GroupColor(group)) is { } gc) name.Foreground = new SolidColorBrush(gc);
         var n = T(11, "NightMuted", "SmallFont");
         n.Text = "  " + count;
@@ -192,7 +193,7 @@ sealed class TasksWidget : Widget
         {
             Background = Brushes.Transparent, Padding = new Thickness(0, 3, 0, 3), Margin = new Thickness(0, first ? 0 : 10, 0, 2),
             Cursor = Cursors.Hand, AllowDrop = true, BorderThickness = new Thickness(0, 0, 0, 1), BorderBrush = R("NightHairline"),
-            ToolTip = collapsed ? "Desplegar" : "Plegar",
+            ToolTip = collapsed ? L.T("Desplegar") : L.T("Plegar"),
             Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { arrow, name, n } },
         };
         Clickable(row, () =>
@@ -215,15 +216,15 @@ sealed class TasksWidget : Widget
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear();
-            menu.Items.Add(ColorMenuItem(menu, TaskStore.GroupColor(group), id => TaskStore.SetGroupColor(group, id), "Color del grupo"));
-            menu.Items.Add(Menus.Item(collapsed ? "Desplegar" : "Plegar", collapsed ? "\uE70D" : "\uE70E", () =>
+            menu.Items.Add(ColorMenuItem(menu, TaskStore.GroupColor(group), id => TaskStore.SetGroupColor(group, id), L.T("Color del grupo")));
+            menu.Items.Add(Menus.Item(collapsed ? L.T("Desplegar") : L.T("Plegar"), collapsed ? "\uE70D" : "\uE70E", () =>
             {
                 var set = Collapsed;
                 if (!set.Remove(group)) set.Add(group);
                 Collapsed = set;
                 Fill();
             }));
-            menu.Items.Add(Menus.Item("Ver solo este grupo", "\uE71C", () => { Set("group", group); Rebuild(); }));
+            menu.Items.Add(Menus.Item(L.T("Ver solo este grupo"), "\uE71C", () => { Set("group", group); Rebuild(); }));
             menu.Items.Add(new Separator());
             Host?.FillMenu(menu, clear: false);
         };
@@ -243,7 +244,7 @@ sealed class TasksWidget : Widget
     internal static StackPanel Swatches(string? current, Action<string?> pick, string ringKey, double size)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal };
-        var all = new List<(string? Id, string Name, Color? Color)> { (null, "Sin color", null) };
+        var all = new List<(string? Id, string Name, Color? Color)> { (null, L.T("Sin color"), null) };
         all.AddRange(TaskStore.Palette.Select(p => ((string?)p.Id, p.Name, (Color?)p.Color)));
         foreach (var (id, name, color) in all)
         {
@@ -282,11 +283,11 @@ sealed class TasksWidget : Widget
         arrow.VerticalAlignment = VerticalAlignment.Center;
         arrow.Width = 14;
         var name = T(11.5, "NightMuted", "TextFont", FontWeights.SemiBold);
-        name.Text = $"HECHAS  {count}";
+        name.Text = L.F("HECHAS  {0}", count);
         var row = new Border
         {
             Background = Brushes.Transparent, Padding = new Thickness(0, 3, 0, 3), Margin = new Thickness(0, 12, 0, 2), Cursor = Cursors.Hand,
-            ToolTip = $"Se borran solas a los {TaskStore.KeepDoneDays} días",
+            ToolTip = L.F("Se borran solas a los {0} días", TaskStore.KeepDoneDays),
             Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { arrow, name } },
         };
         Clickable(row, () => { Set("showDone", !ShowDone); Fill(); });
@@ -305,7 +306,7 @@ sealed class TasksWidget : Widget
             Width = 16, Height = 16, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1.5),
             BorderBrush = accent ?? R(done ? "NightGold" : "NightMuted"), Background = done ? accent ?? R("NightGold") : Brushes.Transparent,
             VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 10, 0), Cursor = Cursors.Hand,
-            ToolTip = done ? "Marcar como pendiente" : "Marcar como hecha",
+            ToolTip = done ? L.T("Marcar como pendiente") : L.T("Marcar como hecha"),
         };
         var check = T(9, "NightInk");
         check.Text = "\uE73E";
@@ -343,7 +344,7 @@ sealed class TasksWidget : Widget
             if (bold) tb.FontWeight = FontWeights.SemiBold;
             meta.Children.Add(tb);
         }
-        if (done) Meta("hecha " + Ago(t.Done!.Value), "NightFaint");
+        if (done) Meta(L.F("hecha {0}", Ago(t.Done!.Value)), "NightFaint");
         else
         {
             if (t.Due is { } due)
@@ -354,7 +355,7 @@ sealed class TasksWidget : Widget
             int days = (DateTime.Today - t.Created.Date).Days;
             Meta(Ago(t.Created), days >= 30 ? "NightRed" : "NightMuted");
         }
-        if (t.Note != "") Meta(_open.Contains(t.Id) ? "nota" : "nota…", "NightMuted", "\uE70B");
+        if (t.Note != "") Meta(_open.Contains(t.Id) ? L.T("nota") : L.T("nota…"), "NightMuted", "\uE70B");
         if (Filter == "" && done && t.Group != null) Meta("#" + t.Group, "NightFaint");
         body.Children.Add(meta);
 
@@ -423,10 +424,10 @@ sealed class TasksWidget : Widget
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear();
-            menu.Items.Add(ColorMenuItem(menu, t.Color, id => TaskStore.SetColor(t, id), "Color de la tarea"));
-            menu.Items.Add(Menus.Item("Editar…", "\uE70F", () => Edit(t)));
-            menu.Items.Add(Menus.Item(done ? "Marcar como pendiente" : "Marcar como hecha", done ? "\uE7A7" : "\uE73E", () => TaskStore.SetDone(t, !done)));
-            menu.Items.Add(Menus.Item("Borrar la tarea", "\uE74D", () => TaskStore.Delete(t)));
+            menu.Items.Add(ColorMenuItem(menu, t.Color, id => TaskStore.SetColor(t, id), L.T("Color de la tarea")));
+            menu.Items.Add(Menus.Item(L.T("Editar…"), "\uE70F", () => Edit(t)));
+            menu.Items.Add(Menus.Item(done ? L.T("Marcar como pendiente") : L.T("Marcar como hecha"), done ? "\uE7A7" : "\uE73E", () => TaskStore.SetDone(t, !done)));
+            menu.Items.Add(Menus.Item(L.T("Borrar la tarea"), "\uE74D", () => TaskStore.Delete(t)));
             menu.Items.Add(new Separator());
             Host?.FillMenu(menu, clear: false);
         };
@@ -471,15 +472,15 @@ sealed class TasksWidget : Widget
         int days = (DateTime.Today - when.Date).Days;
         return days switch
         {
-            <= 0 => "hoy",
-            1 => "ayer",
-            < 7 => $"hace {days} días",
-            < 14 => "hace 1 sem",
-            < 30 => $"hace {days / 7} sem",
-            < 60 => "hace 1 mes",
-            < 365 => $"hace {days / 30} meses",
-            < 730 => "hace más de un año",
-            _ => $"hace {days / 365} años",
+            <= 0 => L.T("hoy"),
+            1 => L.T("ayer"),
+            < 7 => L.F("hace {0} días", days),
+            < 14 => L.T("hace 1 sem"),
+            < 30 => L.F("hace {0} sem", days / 7),
+            < 60 => L.T("hace 1 mes"),
+            < 365 => L.F("hace {0} meses", days / 30),
+            < 730 => L.T("hace más de un año"),
+            _ => L.F("hace {0} años", days / 365),
         };
     }
 
@@ -488,11 +489,11 @@ sealed class TasksWidget : Widget
         int days = (due.Date - DateTime.Today).Days;
         return days switch
         {
-            < 0 => ("venció el " + due.ToString("d MMM", Es).TrimEnd('.'), "NightRed"),
-            0 => ("hoy", "NightGold"),
-            1 => ("mañana", "NightGold"),
-            < 7 => (due.ToString("dddd", Es), "NightSecondary"),
-            _ => (due.ToString(due.Year == DateTime.Today.Year ? "d MMM" : "d MMM yyyy", Es).TrimEnd('.'), "NightMuted"),
+            < 0 => (L.F("venció el {0}", due.ToString(L.T("d MMM"), L.Culture).TrimEnd('.')), "NightRed"),
+            0 => (L.T("hoy"), "NightGold"),
+            1 => (L.T("mañana"), "NightGold"),
+            < 7 => (due.ToString("dddd", L.Culture), "NightSecondary"),
+            _ => (due.ToString(due.Year == DateTime.Today.Year ? L.T("d MMM") : L.T("d MMM yyyy"), L.Culture).TrimEnd('.'), "NightMuted"),
         };
     }
 
@@ -507,7 +508,7 @@ sealed class TasksWidget : Widget
     /// <summary>The edit dialog, not shown yet (the preview renders it), and what "Guardar" does.</summary>
     internal (Window Window, Action Apply) EditDialog(TaskItem t)
     {
-        var w = Ui.Dialog(Host, "Editar tarea", 440);
+        var w = Ui.Dialog(Host, L.T("Editar tarea"), 440);
         var text = new TextBox { Text = t.Text };
         var group = new TextBox { Text = t.Group ?? "" };
         var groups = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
@@ -517,14 +518,14 @@ sealed class TasksWidget : Widget
             b.Click += (_, _) => group.Text = g;
             groups.Children.Add(b);
         }
-        var due = new TextBox { Text = t.Due?.ToString("dd/MM/yyyy") ?? "", Width = 112, Margin = new Thickness(0, 0, 0, 6) };
+        var due = new TextBox { Text = t.Due?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "", Width = 112, Margin = new Thickness(0, 0, 0, 6) };
         var dueRow = new WrapPanel { Children = { due } };
         foreach (var (label, value) in new (string, Func<string>)[]
                  {
-                     ("Hoy", () => DateTime.Today.ToString("dd/MM/yyyy")),
-                     ("Mañana", () => DateTime.Today.AddDays(1).ToString("dd/MM/yyyy")),
-                     ("+1 semana", () => DateTime.Today.AddDays(7).ToString("dd/MM/yyyy")),
-                     ("Quitar", () => ""),
+                     (L.T("Hoy"), () => DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)),
+                     (L.T("Mañana"), () => DateTime.Today.AddDays(1).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)),
+                     (L.T("+1 semana"), () => DateTime.Today.AddDays(7).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)),
+                     (L.T("Quitar"), () => ""),
                  })
         {
             var b = new Button { Content = label, Margin = new Thickness(6, 0, 0, 6), Padding = new Thickness(9, 2, 9, 3), FontSize = 12 };
@@ -543,10 +544,10 @@ sealed class TasksWidget : Widget
         DateTime? parsed = t.Due;
         bool Valid()
         {
-            if (string.IsNullOrWhiteSpace(text.Text)) { Ui.Warn(w, "La tarea no puede quedar vacía."); return false; }
+            if (string.IsNullOrWhiteSpace(text.Text)) { Ui.Warn(w, L.T("La tarea no puede quedar vacía.")); return false; }
             if (due.Text.Trim() == "") { parsed = null; return true; }
             if (ParseDate(due.Text.Trim()) is { } d) { parsed = d; return true; }
-            Ui.Warn(w, "No entiendo la fecha. Escríbela como 24/12 o 24/12/2026.");
+            Ui.Warn(w, L.T("No entiendo la fecha. Escríbela como 24/12 o 24/12/2026."));
             return false;
         }
         Ui.Chrome(w, new StackPanel
@@ -554,12 +555,12 @@ sealed class TasksWidget : Widget
             Margin = new Thickness(20, 16, 20, 18),
             Children =
             {
-                Ui.Label("Tarea"), text,
-                Ui.Label("Grupo (vacío: sin grupo)", 12), group, groups,
-                Ui.Label("Fecha límite", 6), dueRow,
-                Ui.Label(t.Group != null && TaskStore.GroupColor(t.Group) != null ? "Color (sin color: el del grupo)" : "Color", 6), colorHost,
-                Ui.Label("Nota", 12), note,
-                Ui.Buttons(w, "Guardar", Valid),
+                Ui.Label(L.T("Tarea")), text,
+                Ui.Label(L.T("Grupo (vacío: sin grupo)"), 12), group, groups,
+                Ui.Label(L.T("Fecha límite"), 6), dueRow,
+                Ui.Label(t.Group != null && TaskStore.GroupColor(t.Group) != null ? L.T("Color (sin color: el del grupo)") : L.T("Color"), 6), colorHost,
+                Ui.Label(L.T("Nota"), 12), note,
+                Ui.Buttons(w, L.T("Guardar"), Valid),
             },
         });
         w.Loaded += (_, _) => { text.Focus(); text.CaretIndex = text.Text.Length; };
@@ -595,10 +596,10 @@ sealed class TasksWidget : Widget
         var groups = TaskStore.Groups();
         if (groups.Count == 0)
         {
-            Ui.Alert(Host, "Todavía no hay grupos. Escribe #nombre al añadir una tarea para crear uno.", "Ver un grupo");
+            Ui.Alert(Host, L.T("Todavía no hay grupos. Escribe #nombre al añadir una tarea para crear uno."), L.T("Ver un grupo"));
             return;
         }
-        var w = Ui.Dialog(Host, "Ver un solo grupo", 360);
+        var w = Ui.Dialog(Host, L.T("Ver un solo grupo"), 360);
         string? chosen = null;
         var list = new WrapPanel();
         foreach (var g in groups)
@@ -612,8 +613,8 @@ sealed class TasksWidget : Widget
             Margin = new Thickness(20, 16, 20, 18),
             Children =
             {
-                Wrapped(Ui.Label("Este widget mostrará solo ese grupo, y lo que añadas irá a él.")), list,
-                new Button { Content = "Cancelar", IsCancel = true, MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) },
+                Wrapped(Ui.Label(L.T("Este widget mostrará solo ese grupo, y lo que añadas irá a él."))), list,
+                new Button { Content = L.T("Cancelar"), IsCancel = true, MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) },
             },
         });
         if (w.ShowDialog() != true || chosen == null) return;
@@ -625,13 +626,13 @@ sealed class TasksWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        if (Filter == "") menu.Items.Add(Menus.Item("Ver un solo grupo…", "\uE71C", PickGroup));
-        else menu.Items.Add(Menus.Item("Ver todos los grupos", "\uE71C", () => { Set("group", ""); Rebuild(); }));
-        menu.Items.Add(Menus.Check("Mostrar las hechas", ShowDone, () => { Set("showDone", !ShowDone); Fill(); }));
+        if (Filter == "") menu.Items.Add(Menus.Item(L.T("Ver un solo grupo…"), "\uE71C", PickGroup));
+        else menu.Items.Add(Menus.Item(L.T("Ver todos los grupos"), "\uE71C", () => { Set("group", ""); Rebuild(); }));
+        menu.Items.Add(Menus.Check(L.T("Mostrar las hechas"), ShowDone, () => { Set("showDone", !ShowDone); Fill(); }));
         if (TaskStore.All.Any(t => t.Done != null))
-            menu.Items.Add(Menus.Item("Borrar las hechas", "\uE74D", () =>
+            menu.Items.Add(Menus.Item(L.T("Borrar las hechas"), "\uE74D", () =>
             {
-                if (Ui.Confirm(null, "¿Borrar ya todas las tareas hechas? (Se borran solas a los 30 días.)", "Borrar las hechas", "Borrar"))
+                if (Ui.Confirm(null, L.T("¿Borrar ya todas las tareas hechas? (Se borran solas a los 30 días.)"), L.T("Borrar las hechas"), L.T("Borrar")))
                     TaskStore.ClearDone();
             }));
     }

@@ -27,9 +27,9 @@ public partial class MainWindow : Window
     readonly AppConfig _cfg;
     readonly WidgetManager _widgets;
     readonly NavItem _navWidgets = new("gallery", "Widgets", "\uF0E2");
-    readonly NavItem _navTools = new("tools", "Herramientas", "\uE90F");
-    readonly NavItem _navThemes = new("themes", "Temas", "\uE790");
-    readonly NavItem _navSettings = new("settings", "Ajustes", "\uE713");
+    readonly NavItem _navTools = new("tools", L.T("Herramientas"), "\uE90F");
+    readonly NavItem _navThemes = new("themes", L.T("Temas"), "\uE790");
+    readonly NavItem _navSettings = new("settings", L.T("Ajustes"), "\uE713");
     /// <summary>Theme shown in the big example on the Temas page; null: the current one.</summary>
     string? _themeShown;
 
@@ -81,7 +81,7 @@ public partial class MainWindow : Window
         _navWidgets.Badge = _widgets.States.Count > 0 ? _widgets.States.Count.ToString() : "";
         bool hidden = _widgets.Hidden;
         HideIcon.Text = hidden ? "\uE7B3" : "\uED1A";
-        HideText.Text = hidden ? "Mostrar widgets" : "Ocultar widgets";
+        HideText.Text = hidden ? L.T("Mostrar widgets") : L.T("Ocultar widgets");
         HideButton.IsEnabled = _widgets.States.Count > 0 || hidden;
     }
 
@@ -144,19 +144,19 @@ public partial class MainWindow : Window
 
     void BuildGallery()
     {
-        SetTitle("Widgets", "Añade widgets al escritorio. Arrástralos para moverlos; con el clic derecho tienes sus opciones.");
+        SetTitle("Widgets", L.T("Añade widgets al escritorio. Arrástralos para moverlos; con el clic derecho tienes sus opciones."));
 
-        Page.Children.Add(Section("GALERÍA"));
+        Page.Children.Add(Section(L.T("GALERÍA")));
         var wrap = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
         foreach (var kind in Catalog.All) wrap.Children.Add(KindTile(kind));
         Page.Children.Add(wrap);
 
-        Page.Children.Add(Section("EN EL ESCRITORIO", 18));
+        Page.Children.Add(Section(L.T("EN EL ESCRITORIO"), 18));
         if (_widgets.States.Count == 0)
         {
             Page.Children.Add(new TextBlock
             {
-                Text = "Todavía no hay ningún widget. Pulsa «Añadir» en uno de la galería.",
+                Text = L.T("Todavía no hay ningún widget. Pulsa «Añadir» en uno de la galería."),
                 Foreground = Ui.Res("FgDim"), Margin = new Thickness(2, 0, 0, 0),
             });
             return;
@@ -183,13 +183,13 @@ public partial class MainWindow : Window
             Children =
             {
                 Glyph("\uE710", 11, Ui.Res("Fg")),
-                new TextBlock { Text = "Añadir", Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = L.T("Añadir"), Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center },
             },
         };
         add.Click += (_, _) => _widgets.Add(kind);
         var placed = new TextBlock
         {
-            Text = count == 0 ? "" : count == 1 ? "1 en el escritorio" : $"{count} en el escritorio",
+            Text = count == 0 ? "" : L.N(count, "{0} en el escritorio", "{0} en el escritorio"),
             Foreground = Ui.Res("FgDim"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center,
         };
         var footer = new DockPanel { Margin = new Thickness(0, 12, 0, 0), LastChildFill = false };
@@ -209,8 +209,8 @@ public partial class MainWindow : Window
         var kind = Catalog.Find(state.Kind);
         var details = new List<string>();
         if (state.Settings["title"] is { } t) details.Add(t.ToString());
-        if (state.Topmost) details.Add("fijado encima");
-        if (kind == null) details.Add("no disponible en esta versión");
+        if (state.Topmost) details.Add(L.T("fijado encima"));
+        if (kind == null) details.Add(L.T("no disponible en esta versión"));
 
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
         texts.Children.Add(new TextBlock { Text = kind?.Name ?? state.Kind, FontSize = 14 });
@@ -220,11 +220,11 @@ public partial class MainWindow : Window
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         if (kind != null)
         {
-            buttons.Children.Add(IconButton("\uE7B3", "Mostrar dónde está", () => _widgets.Locate(state)));
-            buttons.Children.Add(IconButton(state.Topmost ? "\uE77A" : "\uE718", state.Topmost ? "Dejar de fijar encima" : "Fijar encima",
+            buttons.Children.Add(IconButton("\uE7B3", L.T("Mostrar dónde está"), () => _widgets.Locate(state)));
+            buttons.Children.Add(IconButton(state.Topmost ? "\uE77A" : "\uE718", state.Topmost ? L.T("Dejar de fijar encima") : L.T("Fijar encima"),
                 () => _widgets.SetTopmost(state, !state.Topmost)));
         }
-        buttons.Children.Add(IconButton("\uE74D", "Quitar del escritorio", () => _widgets.Remove(state, ask: true), danger: true));
+        buttons.Children.Add(IconButton("\uE74D", L.T("Quitar del escritorio"), () => _widgets.Remove(state, ask: true), danger: true));
 
         var row = new DockPanel();
         DockPanel.SetDock(buttons, Dock.Right);
@@ -243,11 +243,11 @@ public partial class MainWindow : Window
 
     void BuildTools()
     {
-        SetTitle("Herramientas", "Utilidades que se abren en su propia ventana.");
+        SetTitle(L.T("Herramientas"), L.T("Utilidades que se abren en su propia ventana."));
         var wrap = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
-        wrap.Children.Add(ToolTile("\uE8D6", "Soundboard", "Botonera de sonidos por carpetas, con salida al dispositivo que elijas. Sus favoritos van al widget «Soundboard».",
+        wrap.Children.Add(ToolTile("\uE8D6", "Soundboard", L.T("Botonera de sonidos por carpetas, con salida al dispositivo que elijas. Sus favoritos van al widget «Soundboard»."),
             Sounds.Soundboard.Open));
-        wrap.Children.Add(ToolTile("\uE9D9", "Monitor de hardware", "Temperaturas, cargas, relojes y ventiladores. Los sensores con estrella van al widget «Sensores».",
+        wrap.Children.Add(ToolTile("\uE9D9", L.T("Monitor de hardware"), L.T("Temperaturas, cargas, relojes y ventiladores. Los sensores con estrella van al widget «Sensores»."),
             Monitor.SensorHub.OpenWindow));
         Page.Children.Add(wrap);
     }
@@ -261,7 +261,7 @@ public partial class MainWindow : Window
             {
                 CornerRadius = new CornerRadius(10), Background = Ui.Res("Tile"), Padding = new Thickness(9, 2, 9, 3),
                 HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0),
-                Child = new TextBlock { Text = "Próximamente", FontSize = 11.5, Foreground = Ui.Res("FgDim") },
+                Child = new TextBlock { Text = L.T("Próximamente"), FontSize = 11.5, Foreground = Ui.Res("FgDim") },
             };
         else
         {
@@ -274,7 +274,7 @@ public partial class MainWindow : Window
                     Children =
                     {
                         Glyph("\uE8A7", 11, Ui.Res("Fg")),
-                        new TextBlock { Text = "Abrir", Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center },
+                        new TextBlock { Text = L.T("Abrir"), Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center },
                     },
                 },
             };
@@ -301,41 +301,44 @@ public partial class MainWindow : Window
 
     void BuildSettings()
     {
-        SetTitle("Ajustes", "");
+        SetTitle(L.T("Ajustes"), "");
         var panel = new StackPanel { MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 420 };
 
-        panel.Children.Add(Section("INICIO"));
-        var autostart = Toggle("Iniciar con Windows", SafeAutostart(), on =>
+        panel.Children.Add(Section(L.T("IDIOMA")));
+        panel.Children.Add(LanguagePicker());
+
+        panel.Children.Add(Section(L.T("INICIO"), 22));
+        var autostart = Toggle(L.T("Iniciar con Windows"), SafeAutostart(), on =>
         {
             try { Autostart.Enabled = on; }
-            catch (Exception ex) { Ui.Warn(this, "No se ha podido cambiar el inicio con Windows.\n" + ex.Message); }
+            catch (Exception ex) { Ui.Warn(this, L.T("No se ha podido cambiar el inicio con Windows.") + "\n" + ex.Message); }
             return SafeAutostart();
         });
         if (!Autostart.Available)
         {
             autostart.IsEnabled = false;
-            autostart.ToolTip = "Solo desde MiWidgets.exe";
+            autostart.ToolTip = L.T("Solo desde MiWidgets.exe");
         }
         panel.Children.Add(autostart);
-        panel.Children.Add(Toggle("Iniciar minimizado en la bandeja", _cfg.StartMinimized, on => { _cfg.StartMinimized = on; App.SaveConfig(); return on; }));
-        panel.Children.Add(Toggle("Al cerrar la ventana, dejar MiWidgets en la bandeja", _cfg.CloseToTray, on => { _cfg.CloseToTray = on; App.SaveConfig(); return on; }));
+        panel.Children.Add(Toggle(L.T("Iniciar minimizado en la bandeja"), _cfg.StartMinimized, on => { _cfg.StartMinimized = on; App.SaveConfig(); return on; }));
+        panel.Children.Add(Toggle(L.T("Al cerrar la ventana, dejar MiWidgets en la bandeja"), _cfg.CloseToTray, on => { _cfg.CloseToTray = on; App.SaveConfig(); return on; }));
 
         panel.Children.Add(Section("WIDGETS", 18));
-        panel.Children.Add(Toggle("Bloquear la posición de los widgets", _cfg.LockWidgets, on => { _widgets.Locked = on; return on; }));
+        panel.Children.Add(Toggle(L.T("Bloquear la posición de los widgets"), _cfg.LockWidgets, on => { _widgets.Locked = on; return on; }));
 
         var value = new TextBlock { Foreground = Ui.Res("FgDim"), Width = 44, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         var slider = new Slider { Minimum = 50, Maximum = 100, Value = Math.Round(_cfg.WidgetOpacity * 100), SmallChange = 1, LargeChange = 5, IsSnapToTickEnabled = true, TickFrequency = 1, VerticalAlignment = VerticalAlignment.Center };
-        value.Text = $"{slider.Value:0} %";
+        value.Text = string.Format(L.Culture, L.T("{0:0} %"), slider.Value);
         slider.ValueChanged += (_, _) =>
         {
-            value.Text = $"{slider.Value:0} %";
+            value.Text = string.Format(L.Culture, L.T("{0:0} %"), slider.Value);
             _cfg.WidgetOpacity = slider.Value / 100;
             _widgets.ApplyOpacity();
         };
         slider.LostMouseCapture += (_, _) => App.SaveConfig();
         slider.KeyUp += (_, _) => App.SaveConfig();
         var opacity = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
-        var label = new TextBlock { Text = "Opacidad", Width = 160, VerticalAlignment = VerticalAlignment.Center };
+        var label = new TextBlock { Text = L.T("Opacidad"), Width = 160, VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(label, Dock.Left);
         DockPanel.SetDock(value, Dock.Right);
         opacity.Children.Add(label);
@@ -343,12 +346,12 @@ public partial class MainWindow : Window
         opacity.Children.Add(slider);
         panel.Children.Add(opacity);
 
-        panel.Children.Add(Section("DATOS", 22));
+        panel.Children.Add(Section(L.T("DATOS"), 22));
         var folder = new Button { HorizontalAlignment = HorizontalAlignment.Left };
         folder.Content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Children = { Glyph("\uE838", 13, Ui.Res("Fg")), new TextBlock { Text = "Abrir la carpeta de datos", Margin = new Thickness(8, 0, 0, 0) } },
+            Children = { Glyph("\uE838", 13, Ui.Res("Fg")), new TextBlock { Text = L.T("Abrir la carpeta de datos"), Margin = new Thickness(8, 0, 0, 0) } },
         };
         folder.Click += (_, _) =>
         {
@@ -365,11 +368,49 @@ public partial class MainWindow : Window
         Page.Children.Add(panel);
     }
 
+    /// <summary>Language selector: "Automático" follows Windows; a change applies after restarting.</summary>
+    FrameworkElement LanguagePicker()
+    {
+        var options = new List<(string Id, string Name)>
+        {
+            ("", L.F("Automático (idioma de Windows: {0})", L.NativeName(L.SystemLang))),
+        };
+        options.AddRange(L.Supported.Select(id => (id, L.NativeName(id))));
+        var combo = new ComboBox
+        {
+            ItemsSource = options.Select(o => o.Name).ToList(), MinWidth = 260, VerticalAlignment = VerticalAlignment.Center,
+            SelectedIndex = Math.Max(0, options.FindIndex(o => o.Id == (_cfg.Language ?? ""))),
+        };
+        var restart = new Button { Margin = new Thickness(10, 0, 0, 0), Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center };
+        restart.Content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children = { Glyph("\uE72C", 12, Ui.Res("Fg")), new TextBlock { Text = L.T("Reiniciar ahora"), Margin = new Thickness(8, 0, 0, 0) } },
+        };
+        restart.Click += (_, _) => App.Restart();
+        var hint = new TextBlock
+        {
+            Text = L.T("El cambio de idioma se aplica al reiniciar MiWidgets."), Foreground = Ui.Res("FgDim"), FontSize = 12,
+            Margin = new Thickness(2, 8, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed,
+        };
+        combo.SelectionChanged += (_, _) =>
+        {
+            if (combo.SelectedIndex < 0) return;
+            _cfg.Language = options[combo.SelectedIndex].Id;
+            App.SaveConfig();
+            var effective = string.IsNullOrEmpty(_cfg.Language) ? L.SystemLang : _cfg.Language;
+            var show = effective != L.Lang ? Visibility.Visible : Visibility.Collapsed;
+            restart.Visibility = hint.Visibility = show;
+        };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0), Children = { combo, restart } };
+        return new StackPanel { Children = { row, hint } };
+    }
+
     // ---- themes ----
 
     void BuildThemes()
     {
-        SetTitle("Temas", "Pulsa un tema para ver cómo queda y «Aplicar» para usarlo en las ventanas y los widgets. Doble clic lo aplica directamente.");
+        SetTitle(L.T("Temas"), L.T("Pulsa un tema para ver cómo queda y «Aplicar» para usarlo en las ventanas y los widgets. Doble clic lo aplica directamente."));
         var shown = Themes.Find(_themeShown ?? Themes.Current.Id);
 
         var grid = new Grid { MaxWidth = 1100, HorizontalAlignment = HorizontalAlignment.Left };
@@ -399,7 +440,7 @@ public partial class MainWindow : Window
             Children =
             {
                 Glyph(current ? "\uE73E" : "\uE790", 12, Ui.Res("Fg")),
-                new TextBlock { Text = current ? "Es el tema actual" : "Aplicar este tema", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = current ? L.T("Es el tema actual") : L.T("Aplicar este tema"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center },
             },
         };
         apply.Click += (_, _) => ApplyTheme(shown);
@@ -419,7 +460,7 @@ public partial class MainWindow : Window
         right.Children.Add(head);
         right.Children.Add(Section("WIDGETS", 0));
         right.Children.Add(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both, MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Left, Child = ThemePreview.Desktop(shown) });
-        right.Children.Add(Section("VENTANAS", 18));
+        right.Children.Add(Section(L.T("VENTANAS"), 18));
         right.Children.Add(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both, MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Left, Child = ThemePreview.Window(shown) });
         Grid.SetColumn(right, 1);
         grid.Children.Add(right);
@@ -463,7 +504,7 @@ public partial class MainWindow : Window
 
         var name = new TextBlock { Text = t.Name, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
         var check = Glyph("\uE73E", 12, Ui.Res("Accent"));
-        check.ToolTip = "Tema actual";
+        check.ToolTip = L.T("Tema actual");
         check.Visibility = current ? Visibility.Visible : Visibility.Collapsed;
         check.Margin = new Thickness(6, 0, 4, 0);
         var row = new DockPanel();

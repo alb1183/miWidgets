@@ -14,14 +14,13 @@ namespace MiWidgets;
 /// </summary>
 sealed class NetworkWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("network", "Red",
-        "Ping a un servidor y velocidad de bajada y subida, con su gráfica de los últimos minutos.", "\uE839", 290,
+    public static readonly WidgetKind Kind = new("network", L.T("Red"),
+        L.T("Ping a un servidor y velocidad de bajada y subida, con su gráfica de los últimos minutos."), "\uE839", 290,
         () => new NetworkWidget());
 
     const int PingEvery = 2;      // seconds
     const int PingTimeout = 1500; // ms
     const int Keep = 90;          // samples of each history (3 min of pings, 90 s of traffic)
-    static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-ES");
     static Color Gold => Themes.Current.Series[0];
     static Color Coral => Themes.Current.Series[1];
     static Color Ivory => Themes.Current["NightText"];
@@ -49,7 +48,7 @@ sealed class NetworkWidget : Widget
         if (App.PreviewMode && _pings.Count == 0) FakeHistory();
         else if (!_timer.IsEnabled && !App.PreviewMode) { _timer.Start(); Tick(); }
 
-        var (header, _, chip) = Header("RED", Server);
+        var (header, _, chip) = Header(L.T("RED"), Server);
         var body = new StackPanel { Children = { header } };
 
         // big latency with stats on the right
@@ -84,7 +83,7 @@ sealed class NetworkWidget : Widget
 
         // traffic
         var section = T(11, "NightSecondary", "SmallFont", FontWeights.SemiBold);
-        section.Text = "TRÁFICO";
+        section.Text = L.T("TRÁFICO");
         section.Margin = new Thickness(0, 14, 0, 4);
         body.Children.Add(section);
         (StackPanel Panel, TextBlock Value) Speed(string arrow, Color colour)
@@ -117,10 +116,10 @@ sealed class NetworkWidget : Widget
             double last = _pings.Count > 0 ? _pings[^1] : double.NaN;
             big.Text = _pings.Count == 0 ? "…" : double.IsNaN(last) ? "—" : N(last, 0);
             Bright(big, _pings.Count > 0 && double.IsNaN(last));
-            avg.Text = ok.Count > 0 ? $"media {N(ok.Average(), 0)} ms" : "media –";
-            jitter.Text = ok.Count > 1 ? $"jitter {N(ok.Zip(ok.Skip(1), (a, b) => Math.Abs(a - b)).Average(), 1)} ms" : "jitter –";
+            avg.Text = ok.Count > 0 ? L.F("media {0} ms", N(ok.Average(), 0)) : L.T("media –");
+            jitter.Text = ok.Count > 1 ? L.F("jitter {0} ms", N(ok.Zip(ok.Skip(1), (a, b) => Math.Abs(a - b)).Average(), 1)) : L.T("jitter –");
             int lost = _pings.Count - ok.Count;
-            loss.Text = _pings.Count > 0 ? $"pérdida {N(100.0 * lost / _pings.Count, 0)} %" : "pérdida –";
+            loss.Text = _pings.Count > 0 ? L.F("pérdida {0} %", N(100.0 * lost / _pings.Count, 0)) : L.T("pérdida –");
             loss.Foreground = lost > 0 ? R("NightRed") : R("NightSecondary");
 
             pingChart.XMin = _pingIndex - Keep;
@@ -215,7 +214,7 @@ sealed class NetworkWidget : Widget
         if (list.Count > Keep) list.RemoveAt(0);
     }
 
-    static string N(double v, int decimals) => v.ToString("N" + decimals, Es);
+    static string N(double v, int decimals) => v.ToString("N" + decimals, L.Culture);
 
     /// <summary>"2,4 Mb/s" (or "310 KB/s" in bytes). Short: no decimals, for the chart labels.</summary>
     string Rate(double bytesPerSecond, bool shortForm = false)
@@ -230,15 +229,15 @@ sealed class NetworkWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Item("Cambiar servidor…", "\uE774", () =>
+        menu.Items.Add(Menus.Item(L.T("Cambiar servidor…"), "\uE774", () =>
         {
-            var host = PromptWindow.Ask(Host!, "Servidor del ping", "Nombre o dirección (p. ej. 1.1.1.1, google.com, tu router)", Server)?.Trim();
+            var host = PromptWindow.Ask(Host!, L.T("Servidor del ping"), L.T("Nombre o dirección (p. ej. 1.1.1.1, google.com, tu router)"), Server)?.Trim();
             if (string.IsNullOrEmpty(host) || host == Server) return;
             Set("host", host);
             _pings.Clear();
             Rebuild();
         }));
-        menu.Items.Add(Menus.Check("Velocidad en bits (Mb/s)", Bits, () => { Set("bits", !Bits); _paint?.Invoke(); }));
+        menu.Items.Add(Menus.Check(L.T("Velocidad en bits (Mb/s)"), Bits, () => { Set("bits", !Bits); _paint?.Invoke(); }));
     }
 
     /// <summary>--preview: a believable few minutes without touching the network.</summary>

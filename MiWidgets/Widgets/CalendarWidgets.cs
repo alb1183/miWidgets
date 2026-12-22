@@ -65,17 +65,17 @@ abstract class CalendarWidget : Widget
         if (status == AgendaStatus.SignedOut)
         {
             var panel = new StackPanel { Margin = new Thickness(0, 6, 0, 2) };
-            panel.Children.Add(Note("Inicia sesión con tu cuenta de Microsoft para ver tu calendario de Outlook."));
-            panel.Children.Add(GoldButton("Iniciar sesión", () => AgendaHub.SignIn(Host)));
+            panel.Children.Add(Note(L.T("Inicia sesión con tu cuenta de Microsoft para ver tu calendario de Outlook.")));
+            panel.Children.Add(GoldButton(L.T("Iniciar sesión"), () => AgendaHub.SignIn(Host)));
             return panel;
         }
         if (events != null) return null;
         return Note(status switch
         {
-            AgendaStatus.Offline => "Sin conexión. Se volverá a intentar en un minuto.",
-            AgendaStatus.Error => "No se pudo cargar tu calendario. Se volverá a intentar en un minuto.",
-            AgendaStatus.SigningIn => "Iniciando sesión…",
-            _ => "Cargando…",
+            AgendaStatus.Offline => L.T("Sin conexión. Se volverá a intentar en un minuto."),
+            AgendaStatus.Error => L.T("No se pudo cargar tu calendario. Se volverá a intentar en un minuto."),
+            AgendaStatus.SigningIn => L.T("Iniciando sesión…"),
+            _ => L.T("Cargando…"),
         }, top: 6);
     }
 
@@ -85,7 +85,7 @@ abstract class CalendarWidget : Widget
         if (AgendaHub.Status is not (AgendaStatus.Offline or AgendaStatus.Error)) return null;
         var text = T(12, "NightMuted", "SmallFont");
         text.Margin = new Thickness(0, 10, 0, 0);
-        text.Text = AgendaHub.UpdatedAt is { } at ? $"Sin conexión · actualizado {at:HH:mm}" : "Sin conexión";
+        text.Text = AgendaHub.UpdatedAt is { } at ? L.F("Sin conexión · actualizado {0:HH:mm}", at) : L.T("Sin conexión");
         return text;
     }
 
@@ -102,7 +102,7 @@ abstract class CalendarWidget : Widget
     protected static TextBlock DayLabel(string text, double top)
     {
         var t = T(12, "NightMuted", "SmallFont", FontWeights.SemiBold);
-        t.Text = text.ToUpper(AgendaModel.Es);
+        t.Text = text.ToUpper(L.Culture);
         t.Margin = new Thickness(0, top, 0, 4);
         return t;
     }
@@ -126,10 +126,10 @@ abstract class CalendarWidget : Widget
         var dot = new Ellipse { Width = 8, Height = 8, Fill = new SolidColorBrush(e.Color), Margin = new Thickness(2, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
         bool finished = e.Finished(now);
         var subject = T(14.5, finished ? "NightMuted" : "NightText");
-        subject.Text = e.Subject.Length > 0 ? e.Subject : "(Sin título)";
+        subject.Text = e.Subject.Length > 0 ? e.Subject : L.T("(Sin título)");
         subject.VerticalAlignment = VerticalAlignment.Center;
         var when = T(13, e.Running(now) ? "NightGold" : "NightSecondary", "SmallFont");
-        when.Text = right ?? (e.Running(now) ? "Ahora" : e.Clock(day));
+        when.Text = right ?? (e.Running(now) ? L.T("Ahora") : e.Clock(day));
         when.Margin = new Thickness(10, 0, 0, 0);
         when.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(subject, 1);
@@ -152,8 +152,8 @@ abstract class CalendarWidget : Widget
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear();
-            menu.Items.Add(Menus.Item("Abrir en Outlook", "\uE787", () => AgendaHub.OpenOutlook(e.Link)));
-            if (e.Link.Length > 0) menu.Items.Add(Menus.Item("Abrir en el navegador", "\uE774", () => AgendaHub.OpenInBrowser(e.Link)));
+            menu.Items.Add(Menus.Item(L.T("Abrir en Outlook"), "\uE787", () => AgendaHub.OpenOutlook(e.Link)));
+            if (e.Link.Length > 0) menu.Items.Add(Menus.Item(L.T("Abrir en el navegador"), "\uE774", () => AgendaHub.OpenInBrowser(e.Link)));
             menu.Items.Add(new Separator());
             Host?.FillMenu(menu, clear: false);
         };
@@ -164,7 +164,7 @@ abstract class CalendarWidget : Widget
     protected static TextBlock More(int count, bool week)
     {
         var t = T(13, "NightGold", "SmallFont");
-        t.Text = $"{count} {(count == 1 ? "evento más" : "eventos más")}{(week ? " esta semana" : "")}";
+        t.Text = week ? L.N(count, "{0} evento más esta semana", "{0} eventos más esta semana") : L.N(count, "{0} evento más", "{0} eventos más");
         t.Margin = new Thickness(0, 8, 0, 0);
         t.Cursor = Cursors.Hand;
         t.HorizontalAlignment = HorizontalAlignment.Left;
@@ -176,8 +176,8 @@ abstract class CalendarWidget : Widget
 /// <summary>MiAgenda's Up Next card: the next event in big, then the rest of today and the coming week.</summary>
 sealed class AgendaWidget : CalendarWidget
 {
-    public static readonly WidgetKind Kind = new("agenda", "Agenda",
-        "Tus próximos eventos del calendario de Outlook: lo siguiente en grande y el resto de la semana.", "\uE787", 300,
+    public static readonly WidgetKind Kind = new("agenda", L.T("Agenda"),
+        L.T("Tus próximos eventos del calendario de Outlook: lo siguiente en grande y el resto de la semana."), "\uE787", 300,
         () => new AgendaWidget());
 
     int Limit => Get("limit", 5);
@@ -187,7 +187,7 @@ sealed class AgendaWidget : CalendarWidget
         var now = DateTime.Now;
         var today = now.Date;
         var body = new StackPanel();
-        var (header, _, _) = Header("AGENDA", Cap(today.ToString("ddd d MMM", AgendaModel.Es).Replace(".", "")));
+        var (header, _, _) = Header(L.T("AGENDA"), Cap(today.ToString(L.T("ddd d MMM"), L.Culture).Replace(".", "")));
         body.Children.Add(header);
 
         var (from, to) = AgendaModel.UpNextRange(today);
@@ -206,13 +206,13 @@ sealed class AgendaWidget : CalendarWidget
 
         if (rows.Count == 0)
         {
-            body.Children.Add(Note("Nada en los próximos siete días.", top: 6));
+            body.Children.Add(Note(L.T("Nada en los próximos siete días."), top: 6));
             if (OfflineFooter() is { } f0) body.Children.Add(f0);
             return body;
         }
 
         var (first, firstDay) = rows[0];
-        if (firstDay != today) body.Children.Add(Note("No hay más eventos hoy.", top: 4));
+        if (firstDay != today) body.Children.Add(Note(L.T("No hay más eventos hoy."), top: 4));
         body.Children.Add(Featured(first, firstDay, now, today));
 
         var shown = rows.Skip(1).Take(Math.Max(0, Limit - 1)).ToList();
@@ -234,16 +234,16 @@ sealed class AgendaWidget : CalendarWidget
     {
         var running = e.Running(now);
         var kicker = T(12, running ? "NightGold" : "NightSecondary", "SmallFont", FontWeights.SemiBold);
-        kicker.Text = (running ? "AHORA" : "A CONTINUACIÓN · " + AgendaModel.DayTitle(day, today).ToUpper(AgendaModel.Es));
+        kicker.Text = running ? L.T("AHORA") : L.F("A CONTINUACIÓN · {0}", AgendaModel.DayTitle(day, today).ToUpper(L.Culture));
         var subject = T(19, "NightText", "Display", FontWeights.SemiBold);
         subject.Foreground = R("NightBright");
-        subject.Text = e.Subject.Length > 0 ? e.Subject : "(Sin título)";
+        subject.Text = e.Subject.Length > 0 ? e.Subject : L.T("(Sin título)");
         subject.TextWrapping = TextWrapping.Wrap;
         subject.MaxHeight = 52;
         subject.Margin = new Thickness(0, 3, 0, 2);
         var line = T(13.5, "NightSecondary");
         line.Text = running && e.End is { } end
-            ? $"Hasta las {end:HH:mm}" + (e.Location.Length > 0 ? " · " + e.Location : "")
+            ? L.F("Hasta las {0:HH:mm}", end) + (e.Location.Length > 0 ? " · " + e.Location : "")
             : e.LineTwo(day, now);
 
         var tint = Color.FromArgb(0x30, e.Color.R, e.Color.G, e.Color.B);
@@ -265,7 +265,7 @@ sealed class AgendaWidget : CalendarWidget
     {
         base.FillMenu(menu);
         if (AgendaHub.Status == AgendaStatus.SignedOut) return;
-        var sub = new MenuItem { Header = "Eventos a mostrar", Tag = "\uE8FD" };
+        var sub = new MenuItem { Header = L.T("Eventos a mostrar"), Tag = "\uE8FD" };
         foreach (var n in new[] { 3, 5, 8, 12 })
             sub.Items.Add(Menus.Check(n.ToString(CultureInfo.InvariantCulture), Limit == n, () => { Set("limit", n); Rebuild(); }));
         menu.Items.Add(sub);
@@ -275,11 +275,12 @@ sealed class AgendaWidget : CalendarWidget
 /// <summary>MiAgenda's month card: the month grid with coloured dots, and the chosen day's events below.</summary>
 sealed class MonthWidget : CalendarWidget
 {
-    public static readonly WidgetKind Kind = new("month", "Mes",
-        "Calendario del mes con tus eventos de Outlook; pulsa un día para ver qué tienes.", "\uE8BF", 300,
+    public static readonly WidgetKind Kind = new("month", L.T("Mes"),
+        L.T("Calendario del mes con tus eventos de Outlook; pulsa un día para ver qué tienes."), "\uE8BF", 300,
         () => new MonthWidget());
 
-    static readonly string Letters = "LMXJVSD";
+    // weekday initials, Monday first
+    static string Letters => L.T("LMXJVSD");
     DateTime _today = DateTime.Today;
     int _year = DateTime.Today.Year, _month = DateTime.Today.Month;
     DateTime _selected = DateTime.Today;
@@ -319,11 +320,11 @@ sealed class MonthWidget : CalendarWidget
         title.Foreground = R("NightBright");
         title.Text = AgendaModel.MonthTitle(_year, _month);
         title.Cursor = Cursors.Hand;
-        title.ToolTip = "Ir a hoy";
+        title.ToolTip = L.T("Ir a hoy");
         title.VerticalAlignment = VerticalAlignment.Center;
         Clickable(title, GoToday);
         var chipText = T(12, "NightSecondary", "SmallFont", FontWeights.SemiBold);
-        chipText.Text = "S" + ISOWeek.GetWeekOfYear(_selected);
+        chipText.Text = L.F("S{0}", ISOWeek.GetWeekOfYear(_selected));
         var chip = new Border
         {
             CornerRadius = new CornerRadius(10), Background = R("NightHairline"), Padding = new Thickness(8, 1, 8, 2),
@@ -331,8 +332,8 @@ sealed class MonthWidget : CalendarWidget
         };
         var arrows = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         arrows.Children.Add(chip);
-        arrows.Children.Add(Arrow("\uE76B", "Mes anterior", () => Step(-1)));
-        arrows.Children.Add(Arrow("\uE76C", "Mes siguiente", () => Step(1)));
+        arrows.Children.Add(Arrow("\uE76B", L.T("Mes anterior"), () => Step(-1)));
+        arrows.Children.Add(Arrow("\uE76C", L.T("Mes siguiente"), () => Step(1)));
         var top = new DockPanel { Margin = new Thickness(0, -2, -6, 8) };
         DockPanel.SetDock(arrows, Dock.Right);
         top.Children.Add(arrows);
@@ -361,9 +362,9 @@ sealed class MonthWidget : CalendarWidget
 
         if (StatusPanel(events) is { } status) { body.Children.Add(status); return body; }
 
-        body.Children.Add(DayLabel(_selected == _today ? "Hoy · " + AgendaModel.LongDay(_selected) : AgendaModel.LongDay(_selected), 0));
+        body.Children.Add(DayLabel(_selected == _today ? L.F("Hoy · {0}", AgendaModel.LongDay(_selected)) : AgendaModel.LongDay(_selected), 0));
         var found = AgendaModel.On(events!, _selected).ToList();
-        if (found.Count == 0) body.Children.Add(Note("Sin eventos"));
+        if (found.Count == 0) body.Children.Add(Note(L.T("Sin eventos")));
         int limit = Get("limit", 4);
         foreach (var e in found.Take(limit)) body.Children.Add(EventRow(e, _selected, now));
         if (found.Count > limit) body.Children.Add(More(found.Count - limit, week: false));
@@ -426,7 +427,7 @@ sealed class MonthWidget : CalendarWidget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Item("Ir a hoy", "\uE8D1", GoToday));
+        menu.Items.Add(Menus.Item(L.T("Ir a hoy"), "\uE8D1", GoToday));
         base.FillMenu(menu);
     }
 }

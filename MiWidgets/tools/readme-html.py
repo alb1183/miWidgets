@@ -1,4 +1,4 @@
-"""README.md -> HTML con el aspecto de GitHub (modo oscuro) e imágenes incrustadas, para verlo sin subirlo."""
+"""README.md (o README.es.md, README.fr.md) -> HTML con el aspecto de GitHub (modo oscuro) e imágenes incrustadas, para verlo sin subirlo."""
 import sys, re, base64, os, mimetypes
 from markdown_it import MarkdownIt
 src, out = sys.argv[1], sys.argv[2]
@@ -12,6 +12,10 @@ def embed(m):
     mime = mimetypes.guess_type(path)[0] or "image/png"
     return f'{m.group(1)}data:{mime};base64,{base64.b64encode(open(path, "rb").read()).decode()}"'
 body = re.sub(r'(<img[^>]*?src=")(?!https?:|data:)([^"]+)"', embed, body)
+# links between the language versions: README.es.md -> README.es.html (in the same output folder)
+body = re.sub(r'href="(README(?:\.[a-z]{2})?)\.md"', lambda m: f'href="{m.group(1)}.html"', body)
+lang = re.search(r'README\.([a-z]{2})\.md$', src)
+lang = lang.group(1) if lang else "en"
 body = body.replace('<blockquote>\n<p>[!TIP]', '<blockquote class="tip">\n<p class="tip-title">💡 Tip</p><p>')
 
 css = """
@@ -30,7 +34,7 @@ blockquote{margin:0;padding:0 1em;color:#9198a1;border-left:.25em solid #3d444d}
 blockquote.tip{border-left-color:#3fb950;color:#e6edf3}.tip-title{color:#3fb950;font-weight:600;margin-bottom:0}
 details{margin:16px 0}summary{cursor:pointer}
 """
-html = f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>MiWidgets · README</title>
+html = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><title>MiWidgets · README</title>
 <style>{css}</style></head><body><div class="bar">README.md · vista previa local (así se verá en GitHub, modo oscuro)</div>
 <article class="page">{body}</article></body></html>"""
 open(out, "w", encoding="utf-8").write(html)

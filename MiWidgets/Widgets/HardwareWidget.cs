@@ -13,8 +13,8 @@ namespace MiWidgets;
 /// </summary>
 sealed class HardwareWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("hardware", "Sensores",
-        "Temperaturas, cargas y ventiladores del PC. Elige los sensores con la estrella en el monitor.", "\uE9D9", 290,
+    public static readonly WidgetKind Kind = new("hardware", L.T("Sensores"),
+        L.T("Temperaturas, cargas y ventiladores del PC. Elige los sensores con la estrella en el monitor."), "\uE9D9", 290,
         () => new HardwareWidget()) { Single = true };
 
     static Color Card => Themes.Current["NightCard"];
@@ -57,28 +57,28 @@ sealed class HardwareWidget : Widget
 
     void Empty(StackPanel body)
     {
-        var (header, _, _) = Header(SensorHub.Connected ? "SENSORES" : "DETECTANDO…");
+        var (header, _, _) = Header(SensorHub.Connected ? L.T("SENSORES") : L.T("DETECTANDO…"));
         body.Children.Add(header);
         var text = T(13.5, "NightSecondary");
         text.TextWrapping = TextWrapping.Wrap;
         text.TextTrimming = TextTrimming.None;
         text.Margin = new Thickness(0, 6, 0, 2);
         text.Text = SensorHub.Problem
-                    ?? (SensorHub.HasData ? "Abre el monitor y marca sensores con la estrella para verlos aquí." : "Leyendo los sensores…");
+                    ?? (SensorHub.HasData ? L.T("Abre el monitor y marca sensores con la estrella para verlos aquí.") : L.T("Leyendo los sensores…"));
         body.Children.Add(text);
     }
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Item("Abrir el monitor", "\uE9D9", SensorHub.OpenWindow));
-        menu.Items.Add(Menus.Item(Compact ? "Estilo tarjetas" : "Estilo compacto", Compact ? "\uEB41" : "\uE8FD", () =>
+        menu.Items.Add(Menus.Item(L.T("Abrir el monitor"), "\uE9D9", SensorHub.OpenWindow));
+        menu.Items.Add(Menus.Item(Compact ? L.T("Estilo tarjetas") : L.T("Estilo compacto"), Compact ? "\uEB41" : "\uE8FD", () =>
         {
             Cfg.WidgetStyle = Compact ? "cards" : "compact";
             SensorHub.Save();
             Rebuild();
         }));
         if (SensorHub.Connected && !SensorHub.Elevated)
-            menu.Items.Add(Menus.Item("Activar todos los sensores…", "\uE7EF", () => MonitorWindow.AskFullAccess(Host!)));
+            menu.Items.Add(Menus.Item(L.T("Activar todos los sensores…"), "\uE7EF", () => MonitorWindow.AskFullAccess(Host!)));
     }
 
     // ================= compact =================
@@ -180,8 +180,8 @@ sealed class HardwareWidget : Widget
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear();
-            if (!SensorHub.IsFeatured(s)) menu.Items.Add(Menus.Item("Mostrar en grande", "\uE8A7", () => SensorHub.Feature(s)));
-            menu.Items.Add(Menus.Item("Quitar del widget", "\uE711", () => SensorHub.RemoveFromWidget(s)));
+            if (!SensorHub.IsFeatured(s)) menu.Items.Add(Menus.Item(L.T("Mostrar en grande"), "\uE8A7", () => SensorHub.Feature(s)));
+            menu.Items.Add(Menus.Item(L.T("Quitar del widget"), "\uE711", () => SensorHub.RemoveFromWidget(s)));
             menu.Items.Add(new Separator());
             Host?.FillMenu(menu, clear: false);
         };
@@ -196,7 +196,7 @@ sealed class HardwareWidget : Widget
         var (header, _, chip) = Header(featured.Name.ToUpperInvariant(), "");
         chip.SetBinding(TextBlock.TextProperty, new Binding(nameof(SensorView.MaxText))
         {
-            Source = featured, Mode = BindingMode.OneWay, StringFormat = "máx {0}",
+            Source = featured, Mode = BindingMode.OneWay, StringFormat = L.T("máx {0}"),
         });
         body.Children.Add(header);
 
@@ -265,7 +265,7 @@ sealed class HardwareWidget : Widget
         var line2 = new TextBlock { FontSize = 12, Foreground = lineBrush, FontFamily = F("TextFont"), TextTrimming = TextTrimming.CharacterEllipsis };
         line2.SetBinding(TextBlock.TextProperty, new Binding(nameof(SensorView.MaxText))
         {
-            Source = s, Mode = BindingMode.OneWay, StringFormat = Format.TypeSingular(s.Type) + " · máx {0}",
+            Source = s, Mode = BindingMode.OneWay, StringFormat = L.F("{0} · máx {1}", Format.TypeSingular(s.Type), "{0}"),
         });
         var texts = new StackPanel { Margin = new Thickness(16, 4, 8, 0), Children = { title, line2 } };
 

@@ -55,6 +55,8 @@ public class AppConfig
     public double WidgetOpacity { get; set; } = 0.85;
     /// <summary><see cref="ThemeDef.Id"/> of the look of windows and widgets.</summary>
     public string Theme { get; set; } = "noche";
+    /// <summary>Interface language: "es", "en", "fr", or "" to follow Windows (see <see cref="L"/>).</summary>
+    public string Language { get; set; } = "";
 
     public WindowPlacement Window { get; set; } = new();
     public string LastPage { get; set; } = "gallery";

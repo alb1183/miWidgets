@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 
 namespace MiWidgets;
@@ -41,6 +42,9 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // before any window or text is built; `--lang en` overrides it (previews and checks)
+        int lang = Array.IndexOf(e.Args, "--lang");
+        L.Init(lang >= 0 && lang + 1 < e.Args.Length ? e.Args[lang + 1] : AppConfig.Load().Language);
         Themes.Apply(null);
         DispatcherUnhandledException += (_, ex) =>
         {
@@ -133,6 +137,25 @@ public partial class App : Application
         bool minimized = _cfg.StartMinimized || e.Args.Contains("--autostart");
         if (!minimized || _cfg.Widgets.Count == 0) _main.Show();
         Log.Write($"start widgets={_cfg.Widgets.Count} args={string.Join(' ', e.Args)}");
+    }
+
+    /// <summary>Starts a new copy of the app and closes this one (after changing the language).</summary>
+    public static void Restart()
+    {
+        if (PreviewMode || Exiting) return;
+        var path = Environment.ProcessPath;
+        if (path == null) return;
+        var psi = new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = false };
+        // `dotnet MiWidgets.dll` while developing
+        if (Path.GetFileNameWithoutExtension(path).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+            psi.ArgumentList.Add(typeof(App).Assembly.Location);
+        Quit();
+        // the new copy must not find this one running
+        try { _mutex?.ReleaseMutex(); } catch { }
+        _mutex?.Dispose();
+        _mutex = null;
+        try { System.Diagnostics.Process.Start(psi); }
+        catch (Exception ex) { Log.Write("restart_failed " + ex.Message); }
     }
 
     public static void Quit()

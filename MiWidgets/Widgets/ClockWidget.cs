@@ -13,9 +13,8 @@ namespace MiWidgets;
 /// </summary>
 sealed class ClockWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("clock", "Reloj", "Hora y fecha grandes, con la semana del año.", "\uE823", 280, () => new ClockWidget());
+    public static readonly WidgetKind Kind = new("clock", L.T("Reloj"), L.T("Hora y fecha grandes, con la semana del año."), "\uE823", 280, () => new ClockWidget());
 
-    static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-ES");
     readonly DispatcherTimer _timer = new(DispatcherPriority.Render);
     Action? _paint;
 
@@ -25,7 +24,8 @@ sealed class ClockWidget : Widget
     }
 
     bool Seconds => Get("seconds", false);
-    bool Hour12 => Get("hour12", false);
+    // default: the format of the interface culture (12 h in English)
+    bool Hour12 => Get("hour12", L.Culture.DateTimeFormat.ShortTimePattern.Contains('h'));
 
     public override UIElement Build()
     {
@@ -46,16 +46,25 @@ sealed class ClockWidget : Widget
         _paint = () =>
         {
             var now = DateTime.Now;
-            label.Text = now.ToString("dddd", Es).ToUpper(Es);
-            chip.Text = "S" + ISOWeek.GetWeekOfYear(now);
-            time.Text = Hour12 ? now.ToString("h:mm", Es) : now.ToString("HH:mm", Es);
-            secs.Text = Seconds ? now.ToString("ss", Es) : Hour12 ? (now.Hour < 12 ? "a. m." : "p. m.") : "";
+            var c = L.Culture;
+            label.Text = now.ToString("dddd", c).ToUpper(c);
+            chip.Text = L.F("S{0}", ISOWeek.GetWeekOfYear(now));
+            time.Text = Hour12 ? now.ToString("h:mm", c) : now.ToString("HH:mm", c);
+            secs.Text = Seconds ? now.ToString("ss", c) : Hour12 ? AmPm(now) : "";
             secs.Visibility = secs.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-            date.Text = now.ToString("d 'de' MMMM 'de' yyyy", Es);
+            date.Text = now.ToString(L.T("d 'de' MMMM 'de' yyyy"), L.Culture);
         };
         _paint();
         Tick();
         return new StackPanel { Children = { header, row, date } };
+    }
+
+    /// <summary>"a. m." / "AM": the culture's designator, or a fallback if it has none.</summary>
+    static string AmPm(DateTime now)
+    {
+        var f = L.Culture.DateTimeFormat;
+        var s = now.Hour < 12 ? f.AMDesignator : f.PMDesignator;
+        return s.Length > 0 ? s : now.Hour < 12 ? (L.Es ? "a. m." : "AM") : (L.Es ? "p. m." : "PM");
     }
 
     void Tick()
@@ -70,8 +79,8 @@ sealed class ClockWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Check("Mostrar segundos", Seconds, () => { Set("seconds", !Seconds); Rebuild(); }));
-        menu.Items.Add(Menus.Check("Formato de 12 horas", Hour12, () => { Set("hour12", !Hour12); Rebuild(); }));
+        menu.Items.Add(Menus.Check(L.T("Mostrar segundos"), Seconds, () => { Set("seconds", !Seconds); Rebuild(); }));
+        menu.Items.Add(Menus.Check(L.T("Formato de 12 horas"), Hour12, () => { Set("hour12", !Hour12); Rebuild(); }));
     }
 
     public override void Dispose() => _timer.Stop();

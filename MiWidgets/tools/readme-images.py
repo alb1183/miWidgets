@@ -2,7 +2,9 @@ import sys, os
 import numpy as np
 from scipy import ndimage
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-S = sys.argv[1]; OUT = sys.argv[2]
+# readme-images.py <preview folder> <output folder> [es|en|fr]  (the language only changes the theme names)
+S = sys.argv[1]; OUT = sys.argv[2]; LANG = sys.argv[3] if len(sys.argv) > 3 else "es"
+os.makedirs(OUT, exist_ok=True)
 BG = np.array([0x2A,0x3A,0x4A], float)
 F = "C:/Windows/Fonts/"
 def font(sz, bold=False): return ImageFont.truetype(F + ("segoeuib.ttf" if bold else "segoeui.ttf"), sz)
@@ -59,14 +61,20 @@ for col, cw in zip(cards, colw):
 hero.convert("RGB").save(os.path.join(OUT, "hero.png"), optimize=True)
 
 # ---------- individual widget cards (transparent) ----------
-for n, out in [("3-hardware", "w-sensores"), ("2-soundboard", "w-soundboard"), ("1-notes", "w-nota"),
-               ("11-calculator", "w-calculadora")]:
+for n, out in [("3-hardware", "w-sensors"), ("2-soundboard", "w-soundboard"), ("1-notes", "w-note"),
+               ("11-calculator", "w-calculator")]:
     scale(card(n), 0.67).save(os.path.join(OUT, out + ".png"), optimize=True)
 
 # ---------- themes grid: widget sample of each theme ----------
-themes = [("noche","Noche"),("medianoche","Medianoche"),("espresso","Espresso"),("bosque","Bosque"),
-          ("neon-morado","Neón morado"),("synthwave","Synthwave"),("ciberpunk","Ciberpunk"),("terminal","Terminal"),
-          ("aurora","Aurora"),("claro","Claro"),("arena","Arena"),("lavanda","Lavanda")]
+NAMES = {  # id: (es, en, fr), as in Core\Themes.cs / Lang\Tx.Main.cs
+    "noche": ("Noche", "Night", "Nuit"), "medianoche": ("Medianoche", "Midnight", "Minuit"),
+    "espresso": ("Espresso", "Espresso", "Espresso"), "bosque": ("Bosque", "Forest", "Forêt"),
+    "neon-morado": ("Neón morado", "Purple neon", "Néon violet"), "synthwave": ("Synthwave", "Synthwave", "Synthwave"),
+    "ciberpunk": ("Ciberpunk", "Cyberpunk", "Cyberpunk"), "terminal": ("Terminal", "Terminal", "Terminal"),
+    "aurora": ("Aurora", "Aurora", "Aurore"), "claro": ("Claro", "Light", "Clair"),
+    "arena": ("Arena", "Sand", "Sable"), "lavanda": ("Lavanda", "Lavender", "Lavande"),
+}
+themes = [(t, NAMES[t]["es en fr".split().index(LANG)]) for t in NAMES]
 box = (687, 320, 1413, 643)
 tw = 420; th = round(tw * (box[3] - box[1]) / (box[2] - box[0])); lab = 40; g = 18
 gw = 4 * tw + 3 * g + 2 * g; gh = 3 * (th + lab) + 2 * g + 2 * g
@@ -77,20 +85,20 @@ for i, (tid, name) in enumerate(themes):
     cx = g + (i % 4) * (tw + g); cy = g + (i // 4) * (th + lab + g)
     grid.paste(im, (cx, cy), m)
     d.text((cx + 4, cy + th + 6), name, font=font(22, True), fill=(237, 233, 227))
-grid.convert("RGB").save(os.path.join(OUT, "temas.png"), optimize=True)
+grid.convert("RGB").save(os.path.join(OUT, "themes.png"), optimize=True)
 
 # ---------- animated GIF of the Themes page ----------
 order = ["noche","synthwave","claro","ciberpunk","espresso","aurora","neon-azul","arena","terminal","ciruela","lavanda","acido"]
 frames = [Image.open(os.path.join(S, f"preview-main-themes-{t}.png")).convert("RGB").resize((980, 680), Image.LANCZOS) for t in order]
 frames = [f.quantize(colors=200, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for f in frames]
-frames[0].save(os.path.join(OUT, "temas.gif"), save_all=True, append_images=frames[1:], duration=1300, loop=0, optimize=True)
+frames[0].save(os.path.join(OUT, "themes.gif"), save_all=True, append_images=frames[1:], duration=1300, loop=0, optimize=True)
 
 # ---------- windows ----------
 def win(src, out, w):
     im = Image.open(os.path.join(S, src)).convert("RGB")
     scale(im, w / im.width).save(os.path.join(OUT, out), optimize=True)
-win("preview-main-gallery.png", "ventana-widgets.png", 1100)
-win("preview-main-themes.png", "ventana-temas.png", 1100)
+win("preview-main-gallery.png", "window-widgets.png", 1100)
+win("preview-main-themes.png", "window-themes.png", 1100)
 win("preview-monitor-0.png", "monitor.png", 1100)
 win("preview-soundboard.png", "soundboard.png", 1100)
 print("ok")

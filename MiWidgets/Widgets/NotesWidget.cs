@@ -8,7 +8,7 @@ namespace MiWidgets;
 /// <summary>A sticky note: free text saved as you type. Resizable; several can be on the desktop.</summary>
 sealed class NotesWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("notes", "Nota", "Una nota adhesiva que se guarda sola. Puedes tener varias.", "\uE70B", 260, () => new NotesWidget())
+    public static readonly WidgetKind Kind = new("notes", L.T("Nota"), L.T("Una nota adhesiva que se guarda sola. Puedes tener varias."), "\uE70B", 260, () => new NotesWidget())
     {
         Resizable = true, Height = 220, MinWidth = 180, MinHeight = 110,
     };
@@ -21,7 +21,8 @@ sealed class NotesWidget : Widget
         _save.Tick += (_, _) => Flush();
     }
 
-    string Title => Get("title", "NOTA");
+    // "NOTA" (stored when the title is cleared) is the default title: shown in the interface language
+    string Title => Get("title", "NOTA") is { Length: > 0 } t && t != "NOTA" ? t : L.T("NOTA");
 
     public override UIElement Build()
     {
@@ -36,7 +37,7 @@ sealed class NotesWidget : Widget
             FontSize = 14, FontFamily = F("TextFont"),
         };
         var placeholder = T(14, "NightMuted");
-        placeholder.Text = "Escribe aquí…";
+        placeholder.Text = L.T("Escribe aquí…");
         placeholder.IsHitTestVisible = false;
         placeholder.Margin = new Thickness(2, 0, 0, 0);
         void Placeholder() => placeholder.Visibility = _box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -50,9 +51,9 @@ sealed class NotesWidget : Widget
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear();
-            menu.Items.Add(new MenuItem { Header = "Cortar", Tag = "\uE8C6", Command = ApplicationCommands.Cut, CommandTarget = _box });
-            menu.Items.Add(new MenuItem { Header = "Copiar", Tag = "\uE8C8", Command = ApplicationCommands.Copy, CommandTarget = _box });
-            menu.Items.Add(new MenuItem { Header = "Pegar", Tag = "\uE77F", Command = ApplicationCommands.Paste, CommandTarget = _box });
+            menu.Items.Add(new MenuItem { Header = L.T("Cortar"), Tag = "\uE8C6", Command = ApplicationCommands.Cut, CommandTarget = _box });
+            menu.Items.Add(new MenuItem { Header = L.T("Copiar"), Tag = "\uE8C8", Command = ApplicationCommands.Copy, CommandTarget = _box });
+            menu.Items.Add(new MenuItem { Header = L.T("Pegar"), Tag = "\uE77F", Command = ApplicationCommands.Paste, CommandTarget = _box });
             menu.Items.Add(new Separator());
             Host?.FillMenu(menu, clear: false);
         };
@@ -70,17 +71,17 @@ sealed class NotesWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Item("Cambiar título…", "\uE8AC", () =>
+        menu.Items.Add(Menus.Item(L.T("Cambiar título…"), "\uE8AC", () =>
         {
-            var t = PromptWindow.Ask(Host!, "Título de la nota", "Título", Title);
+            var t = PromptWindow.Ask(Host!, L.T("Título de la nota"), L.T("Título"), Title);
             if (t == null) return;
             Flush();
             Set("title", string.IsNullOrWhiteSpace(t) ? "NOTA" : t.Trim().ToUpperInvariant());
             Rebuild();
         }));
-        menu.Items.Add(Menus.Item("Borrar el texto", "\uE74D", () =>
+        menu.Items.Add(Menus.Item(L.T("Borrar el texto"), "\uE74D", () =>
         {
-            if (!Ui.Confirm(null, "¿Borrar todo el texto de la nota?", "Borrar nota", "Borrar")) return;
+            if (!Ui.Confirm(null, L.T("¿Borrar todo el texto de la nota?"), L.T("Borrar nota"), L.T("Borrar"))) return;
             Set("text", "");
             Rebuild();
         }));

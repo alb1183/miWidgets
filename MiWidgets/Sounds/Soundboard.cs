@@ -49,7 +49,7 @@ static class Soundboard
         }
         catch (Exception ex)
         {
-            Ui.Warn(owner, ex.Message, "No se puede reproducir");
+            Ui.Warn(owner, ex.Message, L.T("No se puede reproducir"));
         }
     }
 

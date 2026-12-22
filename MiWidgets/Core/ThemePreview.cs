@@ -16,7 +16,7 @@ static class ThemePreview
 {
     public const double Width = 700;
 
-    static readonly CultureInfo Es = new("es-ES");
+    static CultureInfo Es => L.Culture;
 
     sealed class P(ThemeDef t)
     {
@@ -69,7 +69,7 @@ static class ThemePreview
 
         // navigation
         var nav = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
-        (string icon, string name)[] items = [("\uF0E2", "Widgets"), ("\uE8D6", "Soundboard"), ("\uE9D9", "Monitor"), ("\uE713", "Ajustes")];
+        (string icon, string name)[] items = [("\uF0E2", "Widgets"), ("\uE8D6", "Soundboard"), ("\uE9D9", "Monitor"), ("\uE713", L.T("Ajustes"))];
         for (int i = 0; i < items.Length; i++)
         {
             nav.Children.Add(new Border
@@ -93,10 +93,10 @@ static class ThemePreview
         // content
         var content = new StackPanel { Margin = new Thickness(18, 14, 18, 14) };
         content.Children.Add(new TextBlock { Text = "Soundboard", FontSize = 18, FontWeight = FontWeights.SemiBold, Foreground = p.B("Fg"), FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI") });
-        content.Children.Add(new TextBlock { Text = "Carpeta «Memes» · 12 sonidos", FontSize = 11, Foreground = p.B("FgDim"), Margin = new Thickness(0, 1, 0, 10) });
+        content.Children.Add(new TextBlock { Text = L.T("Carpeta «Memes» · 12 sonidos"), FontSize = 11, Foreground = p.B("FgDim"), Margin = new Thickness(0, 1, 0, 10) });
 
         var tiles = new WrapPanel();
-        (string g, string n)[] sounds = [("\uE8D6", "Aplausos"), ("\uE767", "Bocina"), ("\uE8D6", "Redoble"), ("\uE7F6", "Risas"), ("\uE8D6", "Tachán")];
+        (string g, string n)[] sounds = [("\uE8D6", L.T("Aplausos")), ("\uE767", L.T("Bocina")), ("\uE8D6", L.T("Redoble")), ("\uE7F6", L.T("Risas")), ("\uE8D6", L.T("Tachán"))];
         for (int i = 0; i < sounds.Length; i++)
         {
             bool hover = i == 2;
@@ -128,7 +128,7 @@ static class ThemePreview
         {
             Width = 120, CornerRadius = new CornerRadius(5), Background = p.B("Input"), BorderBrush = p.B("Line"), BorderThickness = new Thickness(1),
             Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 0, 14, 0),
-            Child = new TextBlock { Text = "Buscar…", FontSize = 11.5, Foreground = p.B("FgDim") },
+            Child = new TextBlock { Text = L.T("Buscar…"), FontSize = 11.5, Foreground = p.B("FgDim") },
         };
         var slider = new Grid { Width = 110, VerticalAlignment = VerticalAlignment.Center };
         slider.Children.Add(new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = p.B("Track") });
@@ -137,7 +137,7 @@ static class ThemePreview
         content.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0),
-            Children = { Btn("Añadir sonido", "Accent", "\uE710"), Btn("Ajustes", "ButtonBg"), search, slider },
+            Children = { Btn(L.T("Añadir sonido"), "Accent", "\uE710"), Btn(L.T("Ajustes"), "ButtonBg"), search, slider },
         });
 
         var check = new Border
@@ -148,7 +148,7 @@ static class ThemePreview
         content.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0),
-            Children = { check, new TextBlock { Text = "Parar el anterior al pulsar otro", FontSize = 11.5, Foreground = p.B("Fg"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center } },
+            Children = { check, new TextBlock { Text = L.T("Parar el anterior al pulsar otro"), FontSize = 11.5, Foreground = p.B("Fg"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center } },
         });
 
         var body = new DockPanel { Background = p.B("Bg"), Children = { title, side, content } };
@@ -216,7 +216,7 @@ static class ThemePreview
             {
                 p.Tx(now.ToString("dddd", Es).ToUpper(Es), 10, "NightRed", bold: true),
                 big,
-                p.Tx(now.ToString("d 'de' MMMM", Es), 11.5, "NightSecondary"),
+                p.Tx(now.ToString(L.T("d 'de' MMMM"), Es), 11.5, "NightSecondary"),
             },
         });
     }
@@ -233,7 +233,7 @@ static class ThemePreview
         var texts = new StackPanel
         {
             Margin = new Thickness(10, 2, 0, 0), Width = 110,
-            Children = { p.Tx("Noches de verano", 12, "NightText", bold: true), p.Tx("Carmen Vidal", 11, "NightSecondary") },
+            Children = { p.Tx(L.T("Noches de verano"), 12, "NightText", bold: true), p.Tx("Carmen Vidal", 11, "NightSecondary") },
         };
         var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         foreach (var (g, key) in new[] { ("\uF8AC", "NightSecondary"), ("\uF8AE", "NightText"), ("\uF8AD", "NightSecondary") })
@@ -285,20 +285,20 @@ static class ThemePreview
                 Child = new DockPanel { Children = { new Border { Width = 3, CornerRadius = new CornerRadius(1.5), Background = new SolidColorBrush(c) }, texts } },
             };
         }
-        list.Children.Add(Header("HOY", "3 eventos"));
-        list.Children.Add(Event("AHORA", "Reunión de equipo", "Teams", "#378ADD", now: true));
-        list.Children.Add(Event("18:30", "Recoger el paquete", "Correos", "#1D9E75"));
+        list.Children.Add(Header(L.T("HOY"), L.T("3 eventos")));
+        list.Children.Add(Event(L.T("AHORA"), L.T("Reunión de equipo"), "Teams", "#378ADD", now: true));
+        list.Children.Add(Event("18:30", L.T("Recoger el paquete"), L.T("Correos"), "#1D9E75"));
         list.Children.Add(new Border { Height = 1, Background = p.B("NightHairline"), Margin = new Thickness(0, 4, 0, 8) });
-        list.Children.Add(Header("MAÑANA", "lun"));
-        list.Children.Add(Event("Todo el día", "Cumpleaños de Marta", "", "#D4537E"));
-        list.Children.Add(Event("21:00", "Cena con Lucía", "", "#1D9E75"));
+        list.Children.Add(Header(L.T("MAÑANA"), L.T("lun")));
+        list.Children.Add(Event(L.T("Todo el día"), L.T("Cumpleaños de Marta"), "", "#D4537E"));
+        list.Children.Add(Event("21:00", L.T("Cena con Lucía"), "", "#1D9E75"));
         return Card(p, 204, 264, list);
     }
 
     static FrameworkElement Sensors(P p)
     {
         var rows = new StackPanel();
-        rows.Children.Add(p.Tx("SENSORES", 10, "NightMuted", bold: true));
+        rows.Children.Add(p.Tx(L.T("SENSORES"), 10, "NightMuted", bold: true));
         (string name, string value, double frac)[] data = [("CPU", "61 °C", 0.55), ("GPU", "83 °C", 0.8), ("RAM", "47 %", 0.47)];
         for (int i = 0; i < data.Length; i++)
         {
@@ -325,7 +325,7 @@ static class ThemePreview
         big.Margin = new Thickness(0, -6, 0, 0);
         DockPanel.SetDock(big, Dock.Right);
         head.Children.Add(big);
-        head.Children.Add(p.Tx("TEMPERATURAS", 10, "NightMuted", bold: true));
+        head.Children.Add(p.Tx(L.T("TEMPERATURAS"), 10, "NightMuted", bold: true));
 
         const double w = 168, h = 54;
         var plot = new Canvas { Width = w, Height = h, Margin = new Thickness(0, 6, 0, 0), ClipToBounds = true };

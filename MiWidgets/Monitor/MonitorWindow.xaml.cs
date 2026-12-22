@@ -102,12 +102,12 @@ public partial class MonitorWindow : Window
     void RefreshWidgetButton()
     {
         bool placed = App.HasWidget(HardwareWidget.Kind);
-        WidgetButtonText.Text = placed ? "Ver widget" : "Añadir widget";
+        WidgetButtonText.Text = placed ? L.T("Ver widget") : L.T("Añadir widget");
         WidgetButton.Background = placed ? Ui.Res("ButtonBg") : Ui.Res("Accent");
         int n = SensorHub.WidgetIds.Count;
         WidgetHint.Text = n == 0
-            ? "Marca un sensor con la estrella para verlo en el widget."
-            : $"{n} {(n == 1 ? "sensor" : "sensores")} en el widget. El primero se muestra en grande.";
+            ? L.T("Marca un sensor con la estrella para verlo en el widget.")
+            : L.N(n, "{0} sensor en el widget. El primero se muestra en grande.", "{0} sensores en el widget. El primero se muestra en grande.");
     }
 
     void ResetMinMax_Click(object sender, RoutedEventArgs e) => SensorHub.ResetMinMax();
@@ -133,13 +133,11 @@ public partial class MonitorWindow : Window
     internal static void AskFullAccess(Window owner)
     {
         if (!Ui.Confirm(owner,
-                "Para leer la CPU, la placa base y los ventiladores, el lector de sensores necesita permisos de administrador.\n\n" +
-                "Windows lo preguntará una vez y se creará la tarea programada «MiWidgets Sensores», que lo inicia con esos permisos sin volver a preguntar. " +
-                "Se puede quitar en Ajustes del monitor.",
-                "Activar todos los sensores", "Activar", danger: false))
+                L.T("Para leer la CPU, la placa base y los ventiladores, el lector de sensores necesita permisos de administrador.\n\nWindows lo preguntará una vez y se creará la tarea programada «MiWidgets Sensores», que lo inicia con esos permisos sin volver a preguntar. Se puede quitar en Ajustes del monitor."),
+                L.T("Activar todos los sensores"), L.T("Activar"), danger: false))
             return;
         if (!SensorHub.EnableFullAccess(out var error) && error != null)
-            Ui.Warn(owner, "No se pudo activar:\n" + error);
+            Ui.Warn(owner, L.F("No se pudo activar:\n{0}", error));
     }
 
     void RefreshStatus()
@@ -151,27 +149,27 @@ public partial class MonitorWindow : Window
         {
             StatusIcon.Text = SensorHub.Problem != null ? "\uE7BA" : "\uE9D9";
             StatusIcon.Foreground = StatusText.Foreground = SensorHub.Problem != null ? warn : Ui.Res("FgDim");
-            StatusText.Text = SensorHub.Problem ?? "Iniciando el lector de sensores…";
+            StatusText.Text = SensorHub.Problem ?? L.T("Iniciando el lector de sensores…");
         }
         else if (!SensorHub.Elevated)
         {
             StatusIcon.Text = "\uE7BA";
             StatusIcon.Foreground = StatusText.Foreground = warn;
-            StatusText.Text = "Sin administrador: faltan sensores · Activar";
+            StatusText.Text = L.T("Sin administrador: faltan sensores · Activar");
             StatusChip.Cursor = Cursors.Hand;
-            StatusChip.ToolTip = "Pulsa para leer también la CPU, la placa base y los ventiladores";
+            StatusChip.ToolTip = L.T("Pulsa para leer también la CPU, la placa base y los ventiladores");
         }
         else if (!SensorHub.DriverOk)
         {
             StatusIcon.Text = "\uE7BA";
             StatusIcon.Foreground = StatusText.Foreground = warn;
-            StatusText.Text = "PawnIO no está instalado: faltan sensores de CPU y placa base";
+            StatusText.Text = L.T("PawnIO no está instalado: faltan sensores de CPU y placa base");
         }
         else
         {
             StatusIcon.Text = "\uE9D9";
             StatusIcon.Foreground = StatusText.Foreground = Ui.Res("FgDim");
-            StatusText.Text = $"{SensorHub.DriverName} · {SensorHub.Sensors.Count} sensores · cada {Cfg.IntervalMs / 1000.0:0.#} s".Replace('.', ',');
+            StatusText.Text = L.F("{0} · {1} sensores · cada {2:0.#} s", SensorHub.DriverName, SensorHub.Sensors.Count, Cfg.IntervalMs / 1000.0);
         }
     }
 
@@ -211,7 +209,7 @@ public partial class MonitorWindow : Window
         {
             Board.Children.Clear();
             _stars.Clear();
-            BoardTitle.Text = SensorHub.Connected ? "No se ha encontrado hardware" : "Detectando hardware…";
+            BoardTitle.Text = SensorHub.Connected ? L.T("No se ha encontrado hardware") : L.T("Detectando hardware…");
             BoardSubtitle.Text = "";
             return;
         }
@@ -221,7 +219,7 @@ public partial class MonitorWindow : Window
         Board.Children.Clear();
         _stars.Clear();
         BoardTitle.Text = hw.Name;
-        BoardSubtitle.Text = $"{hw.Count} sensores";
+        BoardSubtitle.Text = L.N(hw.Count, "{0} sensor", "{0} sensores");
 
         // sub-hardware (a Super I/O chip under the mainboard) gets its own set of sections
         foreach (var part in hw.Sensors.GroupBy(s => s.HardwareName))
@@ -294,7 +292,7 @@ public partial class MonitorWindow : Window
         value.Style = hot;
 
         var minmax = new TextBlock { FontSize = 11, Foreground = Ui.Res("FgDim"), TextTrimming = TextTrimming.CharacterEllipsis };
-        var mm = new MultiBinding { StringFormat = "mín {0}  ·  máx {1}", Mode = BindingMode.OneWay };
+        var mm = new MultiBinding { StringFormat = L.T("mín {0}  ·  máx {1}"), Mode = BindingMode.OneWay };
         mm.Bindings.Add(Bind(s, nameof(SensorView.MinText)));
         mm.Bindings.Add(Bind(s, nameof(SensorView.MaxText)));
         minmax.SetBinding(TextBlock.TextProperty, mm);
@@ -345,13 +343,13 @@ public partial class MonitorWindow : Window
         {
             menu.Items.Clear();
             bool on = SensorHub.OnWidget(s);
-            menu.Items.Add(Menus.Item(on ? "Quitar del widget" : "Añadir al widget", on ? "\uE735" : "\uE734", () => SensorHub.Toggle(s)));
+            menu.Items.Add(Menus.Item(on ? L.T("Quitar del widget") : L.T("Añadir al widget"), on ? "\uE735" : "\uE734", () => SensorHub.Toggle(s)));
             if (!SensorHub.IsFeatured(s))
-                menu.Items.Add(Menus.Item("Mostrar en grande en el widget", "\uE8A7", () => SensorHub.Feature(s)));
+                menu.Items.Add(Menus.Item(L.T("Mostrar en grande en el widget"), "\uE8A7", () => SensorHub.Feature(s)));
             menu.Items.Add(new Separator());
-            menu.Items.Add(Menus.Item("Renombrar…", "\uE8AC", () => Rename(s)));
+            menu.Items.Add(Menus.Item(L.T("Renombrar…"), "\uE8AC", () => Rename(s)));
             if (s.CustomName != null)
-                menu.Items.Add(Menus.Item("Volver al nombre original", "\uE72C", () => SensorHub.SetName(s, null)));
+                menu.Items.Add(Menus.Item(L.T("Volver al nombre original"), "\uE72C", () => SensorHub.SetName(s, null)));
         };
         menu.Items.Add(new MenuItem()); // WPF only opens a menu that has items
         return menu;
@@ -359,7 +357,7 @@ public partial class MonitorWindow : Window
 
     void Rename(SensorView s)
     {
-        var name = PromptWindow.Ask(this, "Renombrar sensor", $"Nombre (original: {s.OriginalName})", s.Name);
+        var name = PromptWindow.Ask(this, L.T("Renombrar sensor"), L.F("Nombre (original: {0})", s.OriginalName), s.Name);
         if (name == null) return;
         SensorHub.SetName(s, string.IsNullOrWhiteSpace(name) || name.Trim() == s.OriginalName ? null : name.Trim());
     }
@@ -369,7 +367,7 @@ public partial class MonitorWindow : Window
         bool on = SensorHub.OnWidget(s);
         star.Content = on ? "\uE735" : "\uE734";
         star.Foreground = on ? Ui.Res("NightGold") : Ui.Res("FgDim");
-        star.ToolTip = on ? "Quitar del widget" : "Añadir al widget";
+        star.ToolTip = on ? L.T("Quitar del widget") : L.T("Añadir al widget");
         star.Opacity = on ? 1 : 0.55;
     }
 

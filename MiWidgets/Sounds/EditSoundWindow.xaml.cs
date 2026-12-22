@@ -23,7 +23,7 @@ public partial class EditSoundWindow : Window
         Content = null;
         Ui.Chrome(this, body);
         _audio = audio;
-        Title = s == null ? "Añadir sonido" : "Editar sonido";
+        Title = s == null ? L.T("Añadir sonido") : L.T("Editar sonido");
         NameBox.Text = s?.Name ?? "";
         AudioBox.Text = s?.AudioPath ?? "";
         ImageBox.Text = s?.ImagePath ?? "";
@@ -38,7 +38,7 @@ public partial class EditSoundWindow : Window
     {
         var dlg = new OpenFileDialog
         {
-            Filter = "Audio|" + string.Join(";", SoundboardWindow.AudioExts.Select(x => "*" + x)) + "|Todos|*.*",
+            Filter = L.T("Audio") + "|" + string.Join(";", SoundboardWindow.AudioExts.Select(x => "*" + x)) + "|" + L.T("Todos") + "|*.*",
         };
         if (File.Exists(AudioPath)) dlg.InitialDirectory = Path.GetDirectoryName(AudioPath);
         if (dlg.ShowDialog(this) != true) return;
@@ -56,7 +56,7 @@ public partial class EditSoundWindow : Window
     {
         var dlg = new OpenFileDialog
         {
-            Filter = "Imágenes|" + string.Join(";", SoundboardWindow.ImageExts.Select(x => "*" + x)) + "|Todos|*.*",
+            Filter = L.T("Imágenes") + "|" + string.Join(";", SoundboardWindow.ImageExts.Select(x => "*" + x)) + "|" + L.T("Todos") + "|*.*",
         };
         if (File.Exists(ImagePath)) dlg.InitialDirectory = Path.GetDirectoryName(ImagePath);
         else if (File.Exists(AudioPath)) dlg.InitialDirectory = Path.GetDirectoryName(AudioPath);
@@ -100,7 +100,7 @@ public partial class EditSoundWindow : Window
         _preview.AudioPath = AudioPath;
         _preview.Volume = Volume;
         try { _audio.Play(_preview); }
-        catch (Exception ex) { Ui.Warn(this, ex.Message, "No se puede reproducir"); }
+        catch (Exception ex) { Ui.Warn(this, ex.Message, L.T("No se puede reproducir")); }
     }
 
     void Window_Drop(object sender, DragEventArgs e)
@@ -118,7 +118,7 @@ public partial class EditSoundWindow : Window
     {
         if (string.IsNullOrEmpty(AudioPath))
         {
-            Ui.Warn(this, "Elige un archivo de audio.", Title);
+            Ui.Warn(this, L.T("Elige un archivo de audio."), Title);
             return;
         }
         if (string.IsNullOrEmpty(SoundName)) NameBox.Text = Path.GetFileNameWithoutExtension(AudioPath);

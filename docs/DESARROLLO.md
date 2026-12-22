@@ -32,6 +32,7 @@ no con comillas escapadas en `pwsh -Command`.
 | `--agenda-check <salida>` | Escribe `ok accounts=N` si el broker WAM carga (sin leer eventos ni nombres) |
 | `--media-check <salida>` | Sesiones multimedia que ve Windows y si la actual tiene título, carátula, controles y duración (sin enviar órdenes) |
 | `--calc-check <entrada> <salida>` | Evalúa cada línea con la calculadora (descarga antes el cambio de moneda). Pruebas en `MiWidgets\tools\calc-tests.txt` |
+| `--lang es\|en\|fr` | Junto a cualquiera de los anteriores, fuerza el idioma (sin tocar la configuración) |
 
 ## Datos
 
@@ -84,9 +85,25 @@ Todo en `%LOCALAPPDATA%\MiWidgets\`:
 | `Core\` | `Config` + `Log`, `Ui` (diálogos oscuros), `Tray`, `Native`, `Autostart` |
 | `Preview.cs` | `--preview` |
 
+## Idiomas
+
+Español, inglés y francés. El texto en español es la clave: en el código, `L.T("Ajustes")`, `L.F("Hace {0} días", n)`
+(con formato) y `L.N(n, "{0} tarea", "{0} tareas")` (singular/plural); en XAML, `xmlns:l="clr-namespace:MiWidgets"` y
+`Text="{l:T 'Ocultar widgets'}"`. Las traducciones están en `MiWidgets\Lang\Tx.*.cs`, una fila
+`("español", "English", "Français")` por texto (un archivo por zona); lo que no tiene fila sale en español.
+Fechas y números que ve el usuario, con `L.Culture` (no con `es-ES` fijo); los formatos de fecha con palabras
+(`"d 'de' MMMM"`) también se traducen como textos.
+
+El idioma se elige al arrancar (`Language` en `config.json`; vacío = el de Windows, y si no es uno de los tres, inglés)
+y cambiarlo en *Ajustes* pide reiniciar. `python MiWidgets\tools\loc-check.py` lista los textos sin traducir, las filas
+duplicadas o sin usar y los `{0}` que no cuadran.
+
+La calculadora acepta además las palabras del idioma elegido (`in`, `days until`, `today`… / `en`, `jours jusqu'au`,
+`aujourd'hui`…); en inglés el punto es el decimal y la coma, la de miles. En español se comporta igual que siempre.
+
 ## Añadir un widget
 
-1. Clase que herede de `Widget` con un `public static readonly WidgetKind Kind = new(id, nombre, descripción, glifo, ancho, () => new MiWidget())`.
+1. Clase que herede de `Widget` con un `public static readonly WidgetKind Kind = new(id, L.T(nombre), L.T(descripción), glifo, ancho, () => new MiWidget())`; todos los textos visibles con `L.T`/`L.F` y su fila en `Lang\Tx.*.cs`.
 2. `Build()` devuelve el contenido (el marco lo pone `WidgetHost`); `FillMenu()` añade opciones al clic derecho;
    `Get`/`Set` guardan opciones en `State.Settings`; `Rebuild()` vuelve a construir; `Dispose()` para timers.
 3. Añadir `MiWidget.Kind` a `Catalog.All`.
@@ -112,4 +129,4 @@ Todo en `%LOCALAPPDATA%\MiWidgets\`:
   y el Soundboard los necesita. Lo que pide administrador (sensores) va en el proceso auxiliar.
 - No pongas un estilo implícito de `TextBlock` en `Theme.xaml` (rompe menús y desplegables).
 - `Theme.xaml` ya tiene un pincel `Tile`: el estilo de las tarjetas de la ventana se llama `TileCard`.
-- Las imágenes de `docs/img` se generan con `--preview` y se componen con `python MiWidgets\tools\readme-images.py <carpeta del preview> docs\img` (Pillow y numpy).
+- El README está en tres idiomas: `README.md` (inglés, el que muestra GitHub), `README.es.md` y `README.fr.md`, con la barra de idiomas arriba. Sus imágenes, una carpeta por idioma: para cada `xx` en `es en fr`, `--lang xx --preview <carpeta>` (los datos inventados de `Preview.cs` también salen en ese idioma, con `P(es, en, fr)`) y `python MiWidgets\tools\readme-images.py <carpeta> docs\img\xx xx` (Pillow, numpy y scipy). Vista previa local: `python MiWidgets\tools\readme-html.py README.xx.md docs\README.xx.html`.

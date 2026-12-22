@@ -68,8 +68,8 @@ sealed class WidgetManager
     public void Remove(WidgetState state, bool ask = false)
     {
         var kind = Catalog.Find(state.Kind);
-        if (ask && !Ui.Confirm(null, $"¿Quitar «{kind?.Name ?? state.Kind}» del escritorio? Se perderán sus ajustes.",
-                               "Quitar widget", "Quitar"))
+        if (ask && !Ui.Confirm(null, L.F("¿Quitar «{0}» del escritorio? Se perderán sus ajustes.", kind?.Name ?? state.Kind),
+                               L.T("Quitar widget"), L.T("Quitar")))
             return;
         if (_hosts.TryGetValue(state.Id, out var host)) host.Close();
         _cfg.Widgets.Remove(state);

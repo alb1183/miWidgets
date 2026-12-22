@@ -14,8 +14,8 @@ namespace MiWidgets;
 /// </summary>
 sealed class CalculatorWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("calculator", "Calculadora",
-        "Escribe la operación entera. También convierte unidades, monedas y fechas.", "\uE8EF", 280, () => new CalculatorWidget());
+    public static readonly WidgetKind Kind = new("calculator", L.T("Calculadora"),
+        L.T("Escribe la operación entera. También convierte unidades, monedas y fechas."), "\uE8EF", 280, () => new CalculatorWidget());
 
     const int Keep = 30, Shown = 4;
     readonly DispatcherTimer _copied = new() { Interval = TimeSpan.FromSeconds(1.4) };
@@ -78,7 +78,7 @@ sealed class CalculatorWidget : Widget
             Rates.Changed += OnRates;
         }
 
-        var (header, _, _) = Header("CALCULADORA");
+        var (header, _, _) = Header(L.T("CALCULADORA"));
         header.Margin = new Thickness(0, 0, 0, 8);
 
         // the line
@@ -89,7 +89,7 @@ sealed class CalculatorWidget : Widget
             VerticalAlignment = VerticalAlignment.Center,
         };
         var placeholder = T(14, "NightMuted");
-        placeholder.Text = "Escribe una operación…";
+        placeholder.Text = L.T("Escribe una operación…");
         placeholder.IsHitTestVisible = false;
         placeholder.Margin = new Thickness(2, 0, 0, 0);
         placeholder.VerticalAlignment = VerticalAlignment.Center;
@@ -150,7 +150,7 @@ sealed class CalculatorWidget : Widget
             if (last.Line != null) _current = new CalcResult(last.Text, last.Number, last.Copy);
             _result.Text = last.Line != null ? last.Text : "0";
             _result.FontSize = _result.Text.Length > 16 ? 18 : _result.Text.Length > 11 ? 22 : 26;
-            _result.ToolTip = _current != null ? "Clic para copiar " + _current.Copy : null;
+            _result.ToolTip = _current != null ? L.F("Clic para copiar {0}", _current.Copy) : null;
             _result.Opacity = last.Line != null ? 1 : 0.35;
             _hint.Text = "";
             _hint.Foreground = R("NightMuted");
@@ -162,15 +162,15 @@ sealed class CalculatorWidget : Widget
             _result.Text = _current.Text;
             _result.Opacity = 1;
             _result.FontSize = _current.Text.Length > 16 ? 18 : _current.Text.Length > 11 ? 22 : 26;
-            _result.ToolTip = "Clic para copiar " + _current.Copy;
-            _hint.Text = HasCurrency(line) ? $"Cambio del BCE del {DayText(Rates.Day)}" : "";
+            _result.ToolTip = L.F("Clic para copiar {0}", _current.Copy);
+            _hint.Text = HasCurrency(line) ? L.F("Cambio del BCE del {0}", DayText(Rates.Day)) : "";
             _hint.Foreground = R("NightMuted");
         }
         catch (NeedRates e)
         {
             Rates.Ensure();
             _result.Opacity = 0.35;
-            _hint.Text = Rates.Failed ? "No se ha podido cargar el cambio de moneda (¿sin conexión?)" : e.Message;
+            _hint.Text = Rates.Failed ? L.T("No se ha podido cargar el cambio de moneda (¿sin conexión?)") : e.Message;
             _hint.Foreground = R("NightMuted");
         }
         catch (CalcError e)
@@ -184,7 +184,7 @@ sealed class CalculatorWidget : Widget
 
     static string DayText(string iso) =>
         DateTime.TryParse(iso, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d)
-            ? d.ToString("d 'de' MMMM", new System.Globalization.CultureInfo("es-ES")) : iso;
+            ? d.ToString(L.T("d 'de' MMMM"), L.Culture) : iso;
 
     static bool HasCurrency(string line) =>
         line.IndexOfAny(['€', '$', '£', '¥']) >= 0 ||
@@ -229,7 +229,7 @@ sealed class CalculatorWidget : Widget
         try
         {
             Clipboard.SetText(text);
-            _hint.Text = $"Copiado: {text}";
+            _hint.Text = L.F("Copiado: {0}", text);
             _hint.Foreground = R("NightGold");
             _copied.Stop();
             _copied.Start();
@@ -249,7 +249,7 @@ sealed class CalculatorWidget : Widget
             expr.Text = line;
             expr.VerticalAlignment = VerticalAlignment.Center;
             expr.Cursor = Cursors.Hand;
-            expr.ToolTip = "Volver a esta operación";
+            expr.ToolTip = L.T("Volver a esta operación");
             Clickable(expr, () =>
             {
                 if (_input == null) return;
@@ -261,7 +261,7 @@ sealed class CalculatorWidget : Widget
             res.Text = "= " + text;
             res.Margin = new Thickness(10, 0, 0, 0);
             res.Cursor = Cursors.Hand;
-            res.ToolTip = "Copiar " + copy;
+            res.ToolTip = L.F("Copiar {0}", copy);
             res.MaxWidth = 150;
             Clickable(res, () => Copy(copy));
             DockPanel.SetDock(res, Dock.Right);
@@ -274,6 +274,9 @@ sealed class CalculatorWidget : Widget
 
     // ================= keypad =================
 
+    /// <summary>The keypad's decimal key: "." in English, "," otherwise (what the calculator reads as decimal).</summary>
+    static string DecimalKey => L.Lang == "en" ? "." : ",";
+
     UIElement BuildKeypad()
     {
         string[,] keys =
@@ -282,7 +285,7 @@ sealed class CalculatorWidget : Widget
             { "7", "8", "9", "×" },
             { "4", "5", "6", "−" },
             { "1", "2", "3", "+" },
-            { "( )", "0", ",", "=" },
+            { "( )", "0", DecimalKey, "=" },
         };
         var grid = new Grid { Margin = new Thickness(0, 10, 0, 0) };
         for (int c = 0; c < 4; c++) grid.ColumnDefinitions.Add(new ColumnDefinition());
@@ -371,37 +374,61 @@ sealed class CalculatorWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Check("Mostrar el teclado", Keypad, () => { Set("keypad", !Keypad); Rebuild(); }));
-        menu.Items.Add(Menus.Item("Ejemplos…", "\uE897", ShowExamples));
+        menu.Items.Add(Menus.Check(L.T("Mostrar el teclado"), Keypad, () => { Set("keypad", !Keypad); Rebuild(); }));
+        menu.Items.Add(Menus.Item(L.T("Ejemplos…"), "\uE897", ShowExamples));
         if (History.Count > 0)
-            menu.Items.Add(Menus.Item("Borrar el historial", "\uE74D", () => { History = []; FillHistory(); Evaluate(); }));
+            menu.Items.Add(Menus.Item(L.T("Borrar el historial"), "\uE74D", () => { History = []; FillHistory(); Evaluate(); }));
     }
 
     void ShowExamples()
     {
-        var w = Ui.Dialog(Host, "Ejemplos de la calculadora", 470);
-        (string, string)[] rows =
+        var w = Ui.Dialog(Host, L.T("Ejemplos de la calculadora"), 470);
+        // each language's examples use its own keywords and number style (Spanish ones work everywhere)
+        string Dm(int d, int m) => Calculator.MonthFirstDates ? $"{m}/{d}" : $"{d}/{m}";
+        string[] codes = L.Lang switch
+        {
+            "en" =>
+            [
+                "1,250.5 * 3", "350 - 15%", "(2 + 3)^2   sqrt(2)", "ans * 2", "5 GB in MB   100 Mb in MB",
+                "72 F in C   10 km in miles", "1 h 30 min in min", "100 USD in EUR   50 € in $",
+                "today + 45 days   tomorrow + 2 months", $"days until {Dm(15, 3)}   days since 1/1", $"{Dm(24, 12)}/2026 - today",
+            ],
+            "fr" =>
+            [
+                "1 250,5 * 3", "350 - 15%", "(2 + 3)^2   racine(2)", "ans * 2", "5 Go en Mo   100 Mb en Mo",
+                "72 F en C   10 km en miles", "1 h 30 min en min", "100 USD en EUR   50 € en $",
+                "aujourd'hui + 45 jours   demain + 2 mois", "jours jusqu'au 15/03   jours depuis 1/1", "24/12/2026 - aujourd'hui",
+            ],
+            _ =>
+            [
+                "1.250,5 * 3", "350 - 15%", "(2 + 3)^2   raiz(2)", "ans * 2", "5 GB en MB   100 Mb en MB",
+                "72 F en C   10 km en millas", "1 h 30 min en min", "100 USD en EUR   50 € en $",
+                "hoy + 45 días   mañana + 2 meses", "días hasta 15/03   días desde 1/1", "24/12/2026 - hoy",
+            ],
+        };
+        string[] whats =
         [
-            ("1.250,5 * 3", "punto de miles y coma decimal"),
-            ("350 - 15%", "quitar o sumar un porcentaje"),
-            ("(2 + 3)^2   raiz(2)", "paréntesis, potencias y funciones"),
-            ("ans * 2", "el último resultado"),
-            ("5 GB en MB   100 Mb en MB", "datos (B bytes, b bits)"),
-            ("72 F en C   10 km en millas", "temperatura, longitud, peso, volumen…"),
-            ("1 h 30 min en min", "tiempo"),
-            ("100 USD en EUR   50 € en $", "monedas, con el cambio del BCE"),
-            ("hoy + 45 días   mañana + 2 meses", "fechas"),
-            ("días hasta 15/03   días desde 1/1", "días que faltan o que han pasado"),
-            ("24/12/2026 - hoy", "diferencia entre fechas"),
+            L.T("punto de miles y coma decimal"),
+            L.T("quitar o sumar un porcentaje"),
+            L.T("paréntesis, potencias y funciones"),
+            L.T("el último resultado"),
+            L.T("datos (B bytes, b bits)"),
+            L.T("temperatura, longitud, peso, volumen…"),
+            L.T("tiempo"),
+            L.T("monedas, con el cambio del BCE"),
+            L.T("fechas"),
+            L.T("días que faltan o que han pasado"),
+            L.T("diferencia entre fechas"),
         ];
+        var rows = codes.Zip(whats).ToArray();
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         for (int i = 0; i < rows.Length; i++)
         {
             grid.RowDefinitions.Add(new RowDefinition());
-            var code = new TextBlock { Text = rows[i].Item1, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12.5, Margin = new Thickness(0, 4, 16, 4) };
-            var what = new TextBlock { Text = rows[i].Item2, Foreground = Ui.Res("FgDim"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 4) };
+            var code = new TextBlock { Text = rows[i].First, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12.5, Margin = new Thickness(0, 4, 16, 4) };
+            var what = new TextBlock { Text = rows[i].Second, Foreground = Ui.Res("FgDim"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 4) };
             Grid.SetRow(code, i);
             Grid.SetRow(what, i);
             Grid.SetColumn(what, 1);
@@ -414,8 +441,8 @@ sealed class CalculatorWidget : Widget
             Children =
             {
                 grid,
-                new TextBlock { Text = "Enter guarda el resultado; ↑ y ↓ recorren el historial; clic en un resultado lo copia.", Foreground = Ui.Res("FgDim"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) },
-                Ui.Buttons(w, "Cerrar", cancelText: null),
+                new TextBlock { Text = L.T("Enter guarda el resultado; ↑ y ↓ recorren el historial; clic en un resultado lo copia."), Foreground = Ui.Res("FgDim"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) },
+                Ui.Buttons(w, L.T("Cerrar"), cancelText: null),
             },
         });
         w.ShowDialog();

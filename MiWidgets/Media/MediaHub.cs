@@ -251,7 +251,7 @@ static class MediaHub
                 "chrome" => "Google Chrome",
                 "msedge" => "Microsoft Edge",
                 "firefox" => "Firefox",
-                "zunemusic" => "Reproductor multimedia",
+                "zunemusic" => L.T("Reproductor multimedia"),
                 "vlc" => "VLC",
                 _ => name.Length > 0 ? char.ToUpperInvariant(name[0]) + name[1..] : name,
             };

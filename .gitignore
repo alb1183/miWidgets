@@ -21,7 +21,7 @@ __pycache__/
 .venv/
 
 # Vista previa local del README (no se sube)
-docs/README.html
+docs/README*.html
 
 # Notas privadas de Claude Code
 CLAUDE.md

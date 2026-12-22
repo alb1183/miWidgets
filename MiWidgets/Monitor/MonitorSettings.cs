@@ -6,10 +6,10 @@ namespace MiWidgets.Monitor;
 /// <summary>The monitor's settings (MiMonitor's, minus what MiWidgets' own settings cover).</summary>
 sealed class MonitorSettings
 {
-    static readonly (string text, int ms)[] Intervals = { ("0,5 s", 500), ("1 s", 1000), ("2 s", 2000), ("5 s", 5000) };
+    static readonly (string text, int ms)[] Intervals = { (0.5.ToString(L.Culture) + " s", 500), ("1 s", 1000), ("2 s", 2000), ("5 s", 5000) };
     static readonly (string text, string value)[] Drivers =
     {
-        ("Automático (PawnIO si está instalado)", ""), ("PawnIO", "PawnIo"), ("HAWK", "Hawk"),
+        (L.T("Automático (PawnIO si está instalado)"), ""), ("PawnIO", "PawnIo"), ("HAWK", "Hawk"),
     };
 
     readonly Window _w;
@@ -24,7 +24,7 @@ sealed class MonitorSettings
     public MonitorSettings(Window owner)
     {
         var cfg = _cfg;
-        _w = Ui.Dialog(owner, "Ajustes del monitor", 460);
+        _w = Ui.Dialog(owner, L.T("Ajustes del monitor"), 460);
 
         foreach (var (text, _) in Intervals) _interval.Items.Add(text);
         _interval.SelectedIndex = Math.Max(0, Array.FindIndex(Intervals, i => i.ms == cfg.IntervalMs));
@@ -32,8 +32,8 @@ sealed class MonitorSettings
         _driver.SelectedIndex = Math.Max(0, Array.FindIndex(Drivers, d => string.Equals(d.value, cfg.Driver, StringComparison.OrdinalIgnoreCase)));
 
         var read = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = new GridLength(120) }, new ColumnDefinition { Width = new GridLength(12) }, new ColumnDefinition() } };
-        var a = new StackPanel { Children = { Ui.Label("Actualizar cada"), _interval } };
-        var b = new StackPanel { Children = { Ui.Label("Driver"), _driver } };
+        var a = new StackPanel { Children = { Ui.Label(L.T("Actualizar cada")), _interval } };
+        var b = new StackPanel { Children = { Ui.Label(L.T("Driver")), _driver } };
         Grid.SetColumn(b, 2);
         read.Children.Add(a);
         read.Children.Add(b);
@@ -49,20 +49,20 @@ sealed class MonitorSettings
             hw.Children.Add(box);
             _hardware.Add((box, set));
         }
-        Hw("Procesador", cfg.CpuEnabled, v => cfg.CpuEnabled = v);
-        Hw("Tarjeta gráfica", cfg.GpuEnabled, v => cfg.GpuEnabled = v);
-        Hw("Memoria", cfg.MemoryEnabled, v => cfg.MemoryEnabled = v);
-        Hw("Placa base", cfg.MotherboardEnabled, v => cfg.MotherboardEnabled = v);
-        Hw("Almacenamiento", cfg.StorageEnabled, v => cfg.StorageEnabled = v);
-        Hw("Red", cfg.NetworkEnabled, v => cfg.NetworkEnabled = v);
-        Hw("Refrigeración", cfg.ControllerEnabled, v => cfg.ControllerEnabled = v);
-        Hw("Fuente de alimentación", cfg.PsuEnabled, v => cfg.PsuEnabled = v);
-        Hw("Batería", cfg.BatteryEnabled, v => cfg.BatteryEnabled = v);
+        Hw(L.T("Procesador"), cfg.CpuEnabled, v => cfg.CpuEnabled = v);
+        Hw(L.T("Tarjeta gráfica"), cfg.GpuEnabled, v => cfg.GpuEnabled = v);
+        Hw(L.T("Memoria"), cfg.MemoryEnabled, v => cfg.MemoryEnabled = v);
+        Hw(L.T("Placa base"), cfg.MotherboardEnabled, v => cfg.MotherboardEnabled = v);
+        Hw(L.T("Almacenamiento"), cfg.StorageEnabled, v => cfg.StorageEnabled = v);
+        Hw(L.T("Red"), cfg.NetworkEnabled, v => cfg.NetworkEnabled = v);
+        Hw(L.T("Refrigeración"), cfg.ControllerEnabled, v => cfg.ControllerEnabled = v);
+        Hw(L.T("Fuente de alimentación"), cfg.PsuEnabled, v => cfg.PsuEnabled = v);
+        Hw(L.T("Batería"), cfg.BatteryEnabled, v => cfg.BatteryEnabled = v);
 
-        _hidden = new CheckBox { Content = "Mostrar sensores ocultos", IsChecked = cfg.ShowHidden };
-        _virtualNics = new CheckBox { Content = "Mostrar adaptadores de red virtuales", IsChecked = cfg.ShowVirtualNics };
-        _style.Items.Add("Compacto (filas)");
-        _style.Items.Add("Tarjetas (número grande y pastillas)");
+        _hidden = new CheckBox { Content = L.T("Mostrar sensores ocultos"), IsChecked = cfg.ShowHidden };
+        _virtualNics = new CheckBox { Content = L.T("Mostrar adaptadores de red virtuales"), IsChecked = cfg.ShowVirtualNics };
+        _style.Items.Add(L.T("Compacto (filas)"));
+        _style.Items.Add(L.T("Tarjetas (número grande y pastillas)"));
         _style.SelectedIndex = cfg.WidgetStyle == "cards" ? 1 : 0;
 
         Ui.Chrome(_w, new StackPanel
@@ -70,12 +70,12 @@ sealed class MonitorSettings
             Margin = new Thickness(20, 12, 20, 18),
             Children =
             {
-                Section("LECTURA", 0), read,
-                Section("HARDWARE"), hw,
-                Section("SENSORES"), _hidden, _virtualNics,
-                Section("WIDGET"), Ui.Label("Estilo"), _style,
-                Section("PERMISOS"), AccessRow(),
-                Ui.Buttons(_w, "Guardar", Validate),
+                Section(L.T("LECTURA"), 0), read,
+                Section(L.T("HARDWARE")), hw,
+                Section(L.T("SENSORES")), _hidden, _virtualNics,
+                Section(L.T("WIDGET")), Ui.Label(L.T("Estilo")), _style,
+                Section(L.T("PERMISOS")), AccessRow(),
+                Ui.Buttons(_w, L.T("Guardar"), Validate),
             },
         });
     }
@@ -88,28 +88,28 @@ sealed class MonitorSettings
         {
             TextWrapping = TextWrapping.Wrap, Foreground = Ui.Res("FgDim"), FontSize = 12.5, Margin = new Thickness(0, 0, 0, 8),
             Text = on
-                ? "Activado: la tarea «MiWidgets Sensores» inicia el lector como administrador, sin preguntar."
-                : "Sin administrador: no se leen la CPU, la placa base ni los ventiladores.",
+                ? L.T("Activado: la tarea «MiWidgets Sensores» inicia el lector como administrador, sin preguntar.")
+                : L.T("Sin administrador: no se leen la CPU, la placa base ni los ventiladores."),
         };
-        var button = new Button { Content = on ? "Quitar permisos de administrador" : "Activar todos los sensores…", HorizontalAlignment = HorizontalAlignment.Left };
+        var button = new Button { Content = on ? L.T("Quitar permisos de administrador") : L.T("Activar todos los sensores…"), HorizontalAlignment = HorizontalAlignment.Left };
         if (!on) button.Background = Ui.Res("Accent");
         button.Click += (_, _) =>
         {
             if (on)
             {
-                if (!Ui.Confirm(_w, "Se borrará la tarea «MiWidgets Sensores» (Windows pedirá permiso) y el lector seguirá sin administrador.",
-                        "Permisos", "Quitar"))
+                if (!Ui.Confirm(_w, L.T("Se borrará la tarea «MiWidgets Sensores» (Windows pedirá permiso) y el lector seguirá sin administrador."),
+                        L.T("Permisos"), L.T("Quitar")))
                     return;
-                if (!SensorHub.DisableFullAccess(out var error) && error != null) Ui.Warn(_w, "No se pudo quitar:\n" + error);
+                if (!SensorHub.DisableFullAccess(out var error) && error != null) Ui.Warn(_w, L.F("No se pudo quitar:\n{0}", error));
             }
             else MonitorWindow.AskFullAccess(_w);
             bool now = SensorHub.TaskInstalled();
             if (now == on) return;
             on = now;
             text.Text = on
-                ? "Activado: la tarea «MiWidgets Sensores» inicia el lector como administrador, sin preguntar."
-                : "Sin administrador: no se leen la CPU, la placa base ni los ventiladores.";
-            button.Content = on ? "Quitar permisos de administrador" : "Activar todos los sensores…";
+                ? L.T("Activado: la tarea «MiWidgets Sensores» inicia el lector como administrador, sin preguntar.")
+                : L.T("Sin administrador: no se leen la CPU, la placa base ni los ventiladores.");
+            button.Content = on ? L.T("Quitar permisos de administrador") : L.T("Activar todos los sensores…");
             button.Background = on ? Ui.Res("ButtonBg") : Ui.Res("Accent");
         };
         return new StackPanel { Children = { text, button } };

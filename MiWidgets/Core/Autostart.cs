@@ -29,7 +29,7 @@ static class Autostart
             using var k = Registry.CurrentUser.CreateSubKey(Key);
             if (value)
             {
-                var exe = Exe ?? throw new InvalidOperationException("Solo se puede activar desde MiWidgets.exe.");
+                var exe = Exe ?? throw new InvalidOperationException(L.T("Solo se puede activar desde MiWidgets.exe."));
                 k.SetValue(Name, $"\"{exe}\" --autostart");
             }
             else k.DeleteValue(Name, false);

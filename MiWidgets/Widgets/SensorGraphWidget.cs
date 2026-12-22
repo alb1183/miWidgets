@@ -13,8 +13,8 @@ namespace MiWidgets;
 /// </summary>
 sealed class SensorGraphWidget : Widget
 {
-    public static readonly WidgetKind Kind = new("sensorgraph", "Gráfica de sensores",
-        "Cómo han ido la temperatura o la carga de la CPU y la GPU en los últimos minutos.", "\uE9D2", 310,
+    public static readonly WidgetKind Kind = new("sensorgraph", L.T("Gráfica de sensores"),
+        L.T("Cómo han ido la temperatura o la carga de la CPU y la GPU en los últimos minutos."), "\uE9D2", 310,
         () => new SensorGraphWidget())
     {
         Resizable = true, Height = 220, MinWidth = 220, MinHeight = 160,
@@ -67,7 +67,7 @@ sealed class SensorGraphWidget : Widget
         Subscribe();
         _paint = null;
         var sensors = Sensors();
-        string label = sensors.Count == 1 ? sensors[0].Name.ToUpperInvariant() : "GRÁFICA";
+        string label = sensors.Count == 1 ? sensors[0].Name.ToUpperInvariant() : L.T("GRÁFICA");
         var (header, _, _) = Header(label, Minutes + " min");
         header.Margin = new Thickness(0, 0, 0, 4);
         DockPanel.SetDock(header, Dock.Top);
@@ -80,7 +80,7 @@ sealed class SensorGraphWidget : Widget
             text.TextTrimming = TextTrimming.None;
             text.Margin = new Thickness(0, 6, 0, 2);
             text.Text = SensorHub.Problem
-                        ?? (SensorHub.HasData ? "Clic derecho → Elegir sensores… para ver su historial." : "Leyendo los sensores…");
+                        ?? (SensorHub.HasData ? L.T("Clic derecho → Elegir sensores… para ver su historial.") : L.T("Leyendo los sensores…"));
             root.Children.Add(text);
             return root;
         }
@@ -118,9 +118,9 @@ sealed class SensorGraphWidget : Widget
         // time axis under the chart
         var axis = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
         var from = T(10.5, "NightMuted", "SmallFont");
-        from.Text = $"hace {Minutes} min";
+        from.Text = L.F("hace {0} min", Minutes);
         var to = T(10.5, "NightMuted", "SmallFont");
-        to.Text = "ahora";
+        to.Text = L.T("ahora");
         DockPanel.SetDock(to, Dock.Right);
         axis.Children.Add(to);
         axis.Children.Add(from);
@@ -195,11 +195,11 @@ sealed class SensorGraphWidget : Widget
 
     public override void FillMenu(ContextMenu menu)
     {
-        menu.Items.Add(Menus.Item("Elegir sensores…", "\uE9D9", Pick));
+        menu.Items.Add(Menus.Item(L.T("Elegir sensores…"), "\uE9D9", Pick));
         foreach (var m in Spans)
-            menu.Items.Add(Menus.Check($"Últimos {m} minutos", Minutes == m, () => { Set("minutes", m); Rebuild(); }));
+            menu.Items.Add(Menus.Check(L.F("Últimos {0} minutos", m), Minutes == m, () => { Set("minutes", m); Rebuild(); }));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Menus.Item("Abrir el monitor", "\uE7F4", SensorHub.OpenWindow));
+        menu.Items.Add(Menus.Item(L.T("Abrir el monitor"), "\uE7F4", SensorHub.OpenWindow));
     }
 
     /// <summary>A dark dialog with every sensor by hardware; up to four can be ticked.</summary>
@@ -207,11 +207,11 @@ sealed class SensorGraphWidget : Widget
     {
         if (SensorHub.Hardware.Count == 0)
         {
-            Ui.Alert(Host, "Todavía no hay sensores: espera a que el lector termine de arrancar.", "Gráfica de sensores");
+            Ui.Alert(Host, L.T("Todavía no hay sensores: espera a que el lector termine de arrancar."), L.T("Gráfica de sensores"));
             return;
         }
         var current = Sensors().Select(s => s.Id).ToList();
-        var w = Ui.Dialog(Host, "Sensores de la gráfica", 440);
+        var w = Ui.Dialog(Host, L.T("Sensores de la gráfica"), 440);
         var boxes = new List<(CheckBox Box, string Id)>();
         var list = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
         void Limit()
@@ -244,7 +244,7 @@ sealed class SensorGraphWidget : Widget
         Ui.Chrome(w, new StackPanel
         {
             Margin = new Thickness(20, 16, 20, 18),
-            Children = { Ui.Label($"Marca hasta {MaxSensors}. Los del mismo tipo comparten escala."), scroll, Ui.Buttons(w, "Aceptar") },
+            Children = { Ui.Label(L.F("Marca hasta {0}. Los del mismo tipo comparten escala.", MaxSensors)), scroll, Ui.Buttons(w, L.T("Aceptar")) },
         });
         if (w.ShowDialog() != true) return;
         // keep the order they had, new ones at the end

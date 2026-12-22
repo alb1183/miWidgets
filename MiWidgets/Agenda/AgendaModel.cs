@@ -21,12 +21,12 @@ public sealed record CalendarEvent(
     /// <summary>The time line for this day. A middle day of a long timed event reads as all day.</summary>
     public string Clock(DateTime day)
     {
-        if (AllDay || Start is not { } s) return "Todo el día";
+        if (AllDay || Start is not { } s) return L.T("Todo el día");
         if (End is not { } e) return Hm(s);
         if (s.Date == day.Date && e.Date == day.Date) return s == e ? Hm(s) : $"{Hm(s)}–{Hm(e)}";
-        if (s.Date == day.Date) return "Desde " + Hm(s);
-        if (e.Date == day.Date && e.TimeOfDay > TimeSpan.Zero) return "Hasta " + Hm(e);
-        return "Todo el día";
+        if (s.Date == day.Date) return L.F("Desde {0}", Hm(s));
+        if (e.Date == day.Date && e.TimeOfDay > TimeSpan.Zero) return L.F("Hasta {0}", Hm(e));
+        return L.T("Todo el día");
     }
 
     /// <summary>When it is over: an all-day event ends at the next midnight.</summary>
@@ -43,8 +43,8 @@ public sealed record CalendarEvent(
         var place = Location.Trim();
         if (Running(now) && day.Date == now.Date)
         {
-            var parts = new List<string> { "Ahora" };
-            if (End is { } e) parts.Add("hasta " + Hm(e));
+            var parts = new List<string> { L.T("Ahora") };
+            if (End is { } e) parts.Add(L.F("hasta {0}", Hm(e)));
             if (place.Length > 0) parts.Add(place);
             return string.Join(" · ", parts);
         }
@@ -61,7 +61,6 @@ public sealed record CalendarEvent(
 /// <summary>Dates, grids and Graph rows. No network here.</summary>
 static class AgendaModel
 {
-    public static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-ES");
     public const int UpNextDays = 7;
 
     /// <summary>Fallback colours when Graph sends no hexColor (MiAgenda's palette).</summary>
@@ -82,17 +81,17 @@ static class AgendaModel
     /// <summary>"Hoy", "Mañana" or the weekday.</summary>
     public static string DayTitle(DateTime day, DateTime today)
     {
-        if (day.Date == today) return "Hoy";
-        if (day.Date == today.AddDays(1)) return "Mañana";
-        return Cap(day.ToString("dddd", Es));
+        if (day.Date == today) return L.T("Hoy");
+        if (day.Date == today.AddDays(1)) return L.T("Mañana");
+        return Cap(day.ToString("dddd", L.Culture));
     }
 
     /// <summary>"Martes 24 de noviembre".</summary>
-    public static string LongDay(DateTime day) => Cap(day.ToString("dddd d 'de' MMMM", Es));
+    public static string LongDay(DateTime day) => Cap(day.ToString(L.T("dddd d 'de' MMMM"), L.Culture));
 
-    public static string MonthTitle(int year, int month) => Cap(new DateTime(year, month, 1).ToString("MMMM yyyy", Es));
+    public static string MonthTitle(int year, int month) => Cap(new DateTime(year, month, 1).ToString("MMMM yyyy", L.Culture));
 
-    public static string Cap(string s) => s.Length == 0 ? s : char.ToUpper(s[0], Es) + s[1..];
+    public static string Cap(string s) => s.Length == 0 ? s : char.ToUpper(s[0], L.Culture) + s[1..];
 
     /// <summary>Monday of the first visible week through the Monday after the last Sunday.</summary>
     public static (DateTime From, DateTime To) MonthGrid(int year, int month)
@@ -113,7 +112,7 @@ static class AgendaModel
     {
         if (row?["id"]?.GetValue<string>() is not { Length: > 0 } id) return null;
         var name = row["name"]?.GetValue<string>();
-        return new CalendarInfo(id, string.IsNullOrEmpty(name) ? "Calendario" : name, ColorFor(row["hexColor"]?.GetValue<string>(), index));
+        return new CalendarInfo(id, string.IsNullOrEmpty(name) ? L.T("Calendario") : name, ColorFor(row["hexColor"]?.GetValue<string>(), index));
     }
 
     public static CalendarEvent? ParseEvent(JsonNode? row, CalendarInfo calendar)
@@ -139,7 +138,7 @@ static class AgendaModel
         if (name.Length == 0) return "";
         var lower = name.ToLowerInvariant();
         if (!lower.Contains("://") && !lower.StartsWith("www.")) return name;
-        return lower.Contains("teams.microsoft.com") || lower.Contains("teams.live.com") ? "Teams" : "En línea";
+        return lower.Contains("teams.microsoft.com") || lower.Contains("teams.live.com") ? "Teams" : L.T("En línea");
     }
 
     static string Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";

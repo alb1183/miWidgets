@@ -128,7 +128,7 @@ static class SensorHub
                         failures++;
                         // the task may be broken (moved exe…): after a failure, start it without elevation
                         _forceUnelevated = failures >= 1;
-                        SetStatus(false, "El lector de sensores no responde. Reintentando…");
+                        SetStatus(false, L.T("El lector de sensores no responde. Reintentando…"));
                         Thread.Sleep(2000);
                         continue;
                     }
@@ -171,7 +171,7 @@ static class SensorHub
         why = null;
         if (!File.Exists(HelperPath))
         {
-            why = "No se encuentra MiWidgets.Sensors.exe junto a MiWidgets.exe.";
+            why = L.T("No se encuentra MiWidgets.Sensors.exe junto a MiWidgets.exe.");
             return false;
         }
         try
@@ -186,7 +186,7 @@ static class SensorHub
         }
         catch (Exception ex)
         {
-            why = "No se pudo iniciar el lector de sensores: " + ex.Message;
+            why = L.F("No se pudo iniciar el lector de sensores: {0}", ex.Message);
             Log.Write("helper_start_failed " + ex.Message);
             return false;
         }
@@ -217,7 +217,7 @@ static class SensorHub
             p.WaitForExit();
             if (p.ExitCode != 0)
             {
-                error = $"schtasks terminó con el código {p.ExitCode} (detalles en sensors-log.txt).";
+                error = L.F("schtasks terminó con el código {0} (detalles en sensors-log.txt).", p.ExitCode);
                 return false;
             }
         }

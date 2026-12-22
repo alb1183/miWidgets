@@ -128,7 +128,7 @@ sealed class WidgetHost : Window
         catch (Exception ex)
         {
             Log.Write($"widget_build_failed {Kind.Id} {ex}");
-            var t = new TextBlock { Text = "Este widget ha fallado.", TextWrapping = TextWrapping.Wrap };
+            var t = new TextBlock { Text = L.T("Este widget ha fallado."), TextWrapping = TextWrapping.Wrap };
             t.SetResourceReference(TextBlock.ForegroundProperty, "NightRed");
             _content.Child = t;
         }
@@ -144,14 +144,14 @@ sealed class WidgetHost : Window
         int before = menu.Items.Count;
         Widget.FillMenu(menu);
         if (menu.Items.Count > before) menu.Items.Add(new Separator());
-        menu.Items.Add(Menus.Item(State.Topmost ? "Dejar de fijar encima" : "Fijar encima", State.Topmost ? "\uE77A" : "\uE718",
+        menu.Items.Add(Menus.Item(State.Topmost ? L.T("Dejar de fijar encima") : L.T("Fijar encima"), State.Topmost ? "\uE77A" : "\uE718",
             () => _manager.SetTopmost(State, !State.Topmost)));
-        menu.Items.Add(Menus.Item(_cfg.LockWidgets ? "Desbloquear posición" : "Bloquear posición", _cfg.LockWidgets ? "\uE785" : "\uE72E",
+        menu.Items.Add(Menus.Item(_cfg.LockWidgets ? L.T("Desbloquear posición") : L.T("Bloquear posición"), _cfg.LockWidgets ? "\uE785" : "\uE72E",
             () => _manager.Locked = !_manager.Locked));
-        menu.Items.Add(Menus.Item("Quitar del escritorio", "\uE711", () => _manager.Remove(State, ask: true)));
+        menu.Items.Add(Menus.Item(L.T("Quitar del escritorio"), "\uE711", () => _manager.Remove(State, ask: true)));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Menus.Item("Cambiar tema…", "\uE790", _manager.RequestThemes));
-        menu.Items.Add(Menus.Item("Abrir MiWidgets", "\uE8A7", _manager.RequestMain));
+        menu.Items.Add(Menus.Item(L.T("Cambiar tema…"), "\uE790", _manager.RequestThemes));
+        menu.Items.Add(Menus.Item(L.T("Abrir MiWidgets"), "\uE8A7", _manager.RequestMain));
     }
 
     // ================= placement =================
@@ -219,7 +219,7 @@ sealed class WidgetHost : Window
         {
             Width = 18, Height = 18, Cursor = Cursors.SizeNWSE, Opacity = 0, Style = (Style)FindResource("GripThumb"),
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(0, 0, -12, -12), ToolTip = "Cambiar tamaño",
+            Margin = new Thickness(0, 0, -12, -12), ToolTip = L.T("Cambiar tamaño"),
         };
         MouseEnter += (_, _) => thumb.Opacity = 1;
         MouseLeave += (_, _) => { if (!thumb.IsDragging) thumb.Opacity = 0; };

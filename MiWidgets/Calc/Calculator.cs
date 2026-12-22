@@ -9,7 +9,7 @@ enum Dim { Length, Mass, Volume, Time, Data, Temp, Area, Speed, Money }
 /// <summary>A unit: value in the base unit of its dimension = n × Factor + Offset (the offset is only for temperatures).</summary>
 sealed record Unit(string Name, Dim Dim, double Factor, double Offset = 0, string? Singular = null)
 {
-    public string Show(double n) => Singular != null && Math.Abs(n) == 1 ? Singular : Name;
+    public string Show(double n) => Calculator.Word(Singular != null && Math.Abs(n) == 1 ? Singular : Name);
 }
 
 /// <summary>A number (maybe with a unit or a "%"), or a date.</summary>
@@ -21,7 +21,7 @@ readonly record struct Val(double Num, Unit? Unit = null, DateTime? Date = null,
 sealed class CalcError(string message) : Exception(message);
 
 /// <summary>Currency rates are not here yet: the caller fetches them and evaluates again.</summary>
-sealed class NeedRates() : Exception("Cargando el cambio de moneda…");
+sealed class NeedRates() : Exception(L.T("Cargando el cambio de moneda…"));
 
 /// <summary>What the line evaluates to: the text to show and the plain number (for "ans" and copying).</summary>
 sealed record CalcResult(string Text, double? Number, string Copy);
@@ -30,10 +30,88 @@ sealed record CalcResult(string Text, double? Number, string Copy);
 /// The calculator's language, Spanish style: "1.250,5 * 3", "350 - 15%", "(2+3)^2", "raiz(2)",
 /// units and conversions ("5 GB en MB", "72 F en C", "1 h 30 min en min", "100 USD en EUR")
 /// and dates ("hoy + 45 días", "días hasta 15/03", "24/12/2026 - hoy").
+/// Spanish keywords work in every interface language; in English and French the language's own
+/// keywords, unit names and number style are accepted too (all gated on <see cref="L.Lang"/>, so the
+/// Spanish behaviour does not change).
 /// </summary>
 static class Calculator
 {
     static readonly CultureInfo Es = new("es-ES");
+
+    // ================= interface language =================
+
+    static string Lang => L.Lang;
+
+    /// <summary>Numbers shown in results: fixed per language so they match what the parser reads back.</summary>
+    static readonly CultureInfo NumCulture = Lang switch
+    {
+        "en" => CultureInfo.GetCultureInfo("en-US"),
+        "fr" => CultureInfo.GetCultureInfo("fr-FR"),
+        _ => Es,
+    };
+
+    /// <summary>English with a month-first date order (en-US): "3/15" is 15 March.</summary>
+    static readonly bool MonthFirst = Lang == "en" &&
+        L.Culture.DateTimeFormat.ShortDatePattern.TrimStart().StartsWith("M", StringComparison.OrdinalIgnoreCase);
+    internal static bool MonthFirstDates => MonthFirst;
+
+    /// <summary>Words that convert ("5 km en m"). Spanish set in every language; French drops "to" (it is "To", téraoctet).</summary>
+    static readonly string[] ConvWords = Lang == "fr" ? ["en", "a", "in", "vers"] : ["en", "a", "to", "in"];
+    static readonly string[] PlusWords = Lang switch { "en" or "fr" => ["más", "mas", "plus"], _ => ["más", "mas"] };
+    static readonly string[] MinusWords = Lang switch { "en" => ["menos", "minus"], "fr" => ["menos", "moins"], _ => ["menos"] };
+    static readonly string[] TimesWords = Lang switch { "en" => ["x", "por", "times"], "fr" => ["x", "por", "fois"], _ => ["x", "por"] };
+    /// <summary>Words after a number that are not its unit.</summary>
+    static readonly string[] NotUnit = [.. ConvWords, .. TimesWords, "entre", "mod", .. PlusWords, .. MinusWords];
+    /// <summary>"días hasta 15/03": the words between the span unit and the date.</summary>
+    static readonly string[] SpanHow = Lang switch
+    {
+        "en" => ["hasta", "desde", "entre", "until", "till", "to", "since", "between"],
+        "fr" => ["hasta", "desde", "entre", "jusqu'au", "jusqu'à", "jusqu'a", "depuis"],
+        _ => ["hasta", "desde", "entre"],
+    };
+    static readonly string[] AndWords = Lang switch { "en" => ["y", "and"], "fr" => ["y", "et"], _ => ["y"] };
+    /// <summary>Span units in English and French (the key is the typed word, the value the Spanish unit).</summary>
+    static readonly Dictionary<string, string> SpanUnits = Lang switch
+    {
+        "en" => new() { ["days"] = "días", ["weeks"] = "semanas", ["months"] = "meses", ["días"] = "días", ["dias"] = "días", ["semanas"] = "semanas", ["meses"] = "meses" },
+        "fr" => new() { ["jours"] = "días", ["semaines"] = "semanas", ["mois"] = "meses", ["días"] = "días", ["dias"] = "días", ["semanas"] = "semanas", ["meses"] = "meses" },
+        _ => new(),
+    };
+    /// <summary>"today", "demain"…: days from today.</summary>
+    static readonly Dictionary<string, int> DayWords = Lang switch
+    {
+        "en" => new() { ["today"] = 0, ["tomorrow"] = 1, ["yesterday"] = -1 },
+        "fr" => new() { ["aujourd'hui"] = 0, ["demain"] = 1, ["hier"] = -1 },
+        _ => new(),
+    };
+
+    /// <summary>A unit's name as shown in results and messages (the Spanish name is its identity).</summary>
+    internal static string Word(string name) => name switch
+    {
+        "millas" => L.T("millas"),
+        "milla" => L.T("milla"),
+        "millas náuticas" => L.T("millas náuticas"),
+        "milla náutica" => L.T("milla náutica"),
+        "días" => L.T("días"),
+        "día" => L.T("día"),
+        "semanas" => L.T("semanas"),
+        "semana" => L.T("semana"),
+        "meses" => L.T("meses"),
+        "mes" => L.T("mes"),
+        "años" => L.T("años"),
+        "año" => L.T("año"),
+        "nudos" => L.T("nudos"),
+        "nudo" => L.T("nudo"),
+        "bytes" => L.T("bytes"),
+        "byte" => L.T("byte"),
+        "B" => L.T("B"),
+        "KB" => L.T("KB"),
+        "MB" => L.T("MB"),
+        "GB" => L.T("GB"),
+        "TB" => L.T("TB"),
+        "PB" => L.T("PB"),
+        _ => name,
+    };
 
     // ================= units =================
 
@@ -117,6 +195,76 @@ static class Calculator
         U(Loose["USD"], "$", "dólar", "dólares", "dolar", "dolares");
         U(Loose["GBP"], "£");
         U(Loose["JPY"], "¥", "yen", "yenes");
+
+        // the interface language's own unit names (aliases of the same units)
+        void A(string key, params string[] names) => U(Loose[key], names);
+        if (Lang == "en")
+        {
+            A("mm", "millimeter", "millimeters", "millimetre", "millimetres");
+            A("cm", "centimeter", "centimeters", "centimetre", "centimetres");
+            A("m", "meter", "meters", "metre", "metres");
+            A("km", "kilometer", "kilometers", "kilometre", "kilometres");
+            A("in", "inch", "inches");
+            A("ft", "foot", "feet");
+            A("yd", "yard", "yards");
+            A("mi", "mile", "miles");
+            A("g", "gram", "grams", "gramme", "grammes");
+            A("kg", "kilogram", "kilograms", "kilogramme", "kilogrammes");
+            A("t", "ton", "tons", "tonne", "tonnes");
+            A("lb", "pound", "pounds");
+            A("oz", "ounce", "ounces");
+            A("l", "liter", "liters", "litre", "litres");
+            A("gal", "gallon", "gallons");
+            A("ha", "hectare", "hectares");
+            A("s", "sec", "secs", "second", "seconds");
+            A("min", "minute", "minutes");
+            A("h", "hr", "hrs", "hour", "hours");
+            A("d", "day", "days");
+            A("sem", "wk", "wks", "week", "weeks");
+            A("mes", "month", "months");
+            A("año", "yr", "yrs", "year", "years");
+            A("nudo", "knot", "knots");
+            A("USD", "dollar", "dollars");
+        }
+        else if (Lang == "fr")
+        {
+            A("mm", "millimètre", "millimètres", "millimetre", "millimetres");
+            A("cm", "centimètre", "centimètres", "centimetre", "centimetres");
+            A("m", "mètre", "mètres", "metre", "metres");
+            A("km", "kilomètre", "kilomètres", "kilometre", "kilometres");
+            A("in", "pouce", "pouces");
+            A("ft", "pied", "pieds");
+            A("mi", "mile", "miles");
+            A("g", "gramme", "grammes");
+            A("kg", "kilogramme", "kilogrammes");
+            A("t", "tonne", "tonnes");
+            A("lb", "livre", "livres");
+            A("oz", "once", "onces");
+            A("l", "litre", "litres");
+            A("ha", "hectare", "hectares");
+            A("s", "sec", "seconde", "secondes");
+            A("min", "minute", "minutes");
+            A("h", "heure", "heures");
+            A("d", "j", "jour", "jours");
+            A("sem", "semaine", "semaines");
+            A("mes", "mois");
+            A("año", "an", "ans", "année", "années", "annee", "annees");
+            A("nudo", "nœud", "nœuds", "noeud", "noeuds");
+            A("c", "degré", "degrés", "degre", "degres");
+            A("byte", "o", "octet", "octets");
+            // French data units: Ko, Mo, Go, To, Po (bytes, like Windows in French)
+            A("KB", "Ko", "Kio");
+            A("MB", "Mo", "Mio");
+            A("GB", "Go", "Gio");
+            A("TB", "To", "Tio");
+            A("PB", "Po", "Pio");
+            A("USD", "dollar", "dollars");
+        }
+        if (Lang == "fr")
+        {
+            Functions["racine"] = Math.Sqrt;
+            Functions["arrondi"] = Math.Round;
+        }
     }
 
     static Unit? FindUnit(string name) =>
@@ -127,7 +275,7 @@ static class Calculator
     {
         if (u.Name == "EUR") return 1;
         var rates = Rates.Current ?? throw new NeedRates();
-        if (!rates.TryGetValue(u.Name, out var perEuro) || perEuro <= 0) throw new CalcError($"No tengo el cambio de {u.Name}");
+        if (!rates.TryGetValue(u.Name, out var perEuro) || perEuro <= 0) throw new CalcError(L.F("No tengo el cambio de {0}", u.Name));
         return 1 / perEuro;
     }
 
@@ -136,9 +284,9 @@ static class Calculator
 
     static Val ConvertTo(Val v, Unit target)
     {
-        if (v.IsDate) throw new CalcError("Una fecha no se convierte");
+        if (v.IsDate) throw new CalcError(L.T("Una fecha no se convierte"));
         if (v.Unit == null) return v with { Unit = target, Percent = false };
-        if (v.Unit.Dim != target.Dim) throw new CalcError($"No se puede pasar {v.Unit.Name} a {target.Name}");
+        if (v.Unit.Dim != target.Dim) throw new CalcError(L.F("No se puede pasar {0} a {1}", Word(v.Unit.Name), Word(target.Name)));
         return new Val(FromBase(ToBase(v.Num, v.Unit), target), target);
     }
 
@@ -150,11 +298,24 @@ static class Calculator
     static readonly Regex FullDate = new(@"^(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)");
     static readonly Regex ShortDate = new(@"^(\d{1,2})/(\d{1,2})(?:/(\d{2}))?(?![\d/])");
     static readonly Regex DateWords = new(@"\b(hoy|mañana|manana|ayer|hasta|desde|d[ií]as?|semanas?|mes(es)?|años?)\b", RegexOptions.IgnoreCase);
+    static readonly Regex DateWordsEn = new(@"\b(today|tomorrow|yesterday|until|till|since|between|days?|weeks?|months?|years?)\b", RegexOptions.IgnoreCase);
+    static readonly Regex DateWordsFr = new(@"\b(aujourd['’]hui|demain|hier|jusqu['’]|depuis|entre|jours?|semaines?|mois|ans?|ann[ée]es?)\b", RegexOptions.IgnoreCase);
+    /// <summary>French thousands: "1 234 567" (space, no-break space or narrow no-break space).</summary>
+    static readonly Regex FrGroups = new(@"^\d{1,3}([ \u00A0\u202F]\d{3})*$");
+
+    /// <summary>French: the space at <paramref name="i"/> separates thousands in the number that started at <paramref name="start"/>.</summary>
+    static bool FrThousands(string s, int start, int i) =>
+        s[i] is ' ' or '\u00A0' or '\u202F' && i + 3 < s.Length
+        && char.IsDigit(s[i + 1]) && char.IsDigit(s[i + 2]) && char.IsDigit(s[i + 3])
+        && (i + 4 >= s.Length || !char.IsDigit(s[i + 4]))
+        && FrGroups.IsMatch(s[start..i]);
 
     static List<Tok> Lex(string s)
     {
         var list = new List<Tok>();
-        bool dateContext = DateWords.IsMatch(s);
+        bool dateContext = DateWords.IsMatch(s)
+            || Lang == "en" && DateWordsEn.IsMatch(s)
+            || Lang == "fr" && DateWordsFr.IsMatch(s);
         int i = 0;
         while (i < s.Length)
         {
@@ -172,7 +333,7 @@ static class Calculator
                     continue;
                 }
                 int start = i;
-                while (i < s.Length && (char.IsDigit(s[i]) || s[i] is ',' or '.')) i++;
+                while (i < s.Length && (char.IsDigit(s[i]) || s[i] is ',' or '.' || Lang == "fr" && FrThousands(s, start, i))) i++;
                 // scientific: 1e6, 2,5e-3
                 if (i + 1 < s.Length && s[i] is 'e' or 'E' && (char.IsDigit(s[i + 1]) || s[i + 1] is '-' or '+' && i + 2 < s.Length && char.IsDigit(s[i + 2])))
                 {
@@ -197,13 +358,16 @@ static class Calculator
                 else
                 {
                     i++;
-                    while (i < s.Length && (char.IsLetter(s[i]) || s[i] is '²' or '³')) i++;
+                    // French: "aujourd'hui", "jusqu'au" are one word
+                    while (i < s.Length && (char.IsLetter(s[i]) || s[i] is '²' or '³'
+                        || Lang == "fr" && s[i] is '\'' or '’' && i + 1 < s.Length && char.IsLetter(s[i + 1]))) i++;
                     // digits only in units like "m2", "km2", "m3" ("1h30min" is 1 h + 30 min)
                     int j = i;
                     while (j < s.Length && char.IsDigit(s[j])) j++;
                     if (j > i && FindUnit(s[start..j]) != null) i = j;
                 }
                 var word = s[start..i];
+                if (Lang == "fr") word = word.Replace('’', '\'');
                 // "km/h", "m/s": a unit with a slash
                 if (i + 1 < s.Length && s[i] == '/' && char.IsLetter(s[i + 1]))
                 {
@@ -223,7 +387,7 @@ static class Calculator
                 i++;
                 continue;
             }
-            throw new CalcError($"No entiendo «{c}»");
+            throw new CalcError(L.F("No entiendo «{0}»", c));
         }
         list.Add(new Tok(K.End, ""));
         return list;
@@ -232,6 +396,7 @@ static class Calculator
     static DateTime MakeDate(Match m)
     {
         int d = int.Parse(m.Groups[1].Value), mo = int.Parse(m.Groups[2].Value);
+        if (MonthFirst) (d, mo) = (mo, d);
         int y;
         if (m.Groups[3].Success && m.Groups[3].Value != "")
         {
@@ -244,19 +409,23 @@ static class Calculator
             y = DateTime.Today.Year;
             if (mo >= 1 && mo <= 12 && d >= 1 && d <= DateTime.DaysInMonth(y, mo) && new DateTime(y, mo, d) < DateTime.Today.AddMonths(-2)) y++;
         }
-        if (mo < 1 || mo > 12 || d < 1 || d > DateTime.DaysInMonth(y, mo)) throw new CalcError($"«{m.Value}» no es una fecha");
+        if (mo < 1 || mo > 12 || d < 1 || d > DateTime.DaysInMonth(y, mo)) throw new CalcError(L.F("«{0}» no es una fecha", m.Value));
         return new DateTime(y, mo, d);
     }
 
     /// <summary>
     /// Spanish numbers: the comma is the decimal mark ("2,5"); dots are thousands ("1.250", "1.000.000").
     /// A single dot that is not followed by exactly three digits is a decimal point ("2.5", "0.125").
+    /// English swaps the roles ("1,250.5"; a single comma before exactly three digits is thousands);
+    /// French is like Spanish, with spaces for thousands too ("1 250,5").
     /// </summary>
     internal static double ParseNumber(string raw)
     {
         string s = raw;
+        if (Lang == "en") s = new string(s.Select(ch => ch == ',' ? '.' : ch == '.' ? ',' : ch).ToArray());
+        else if (Lang == "fr") s = s.Replace(" ", "").Replace("\u00A0", "").Replace("\u202F", "");
         int commas = s.Count(ch => ch == ',');
-        if (commas > 1) throw new CalcError($"«{raw}» no es un número");
+        if (commas > 1) throw new CalcError(L.F("«{0}» no es un número", raw));
         if (commas == 1) s = s.Replace(".", "").Replace(',', '.');
         else
         {
@@ -264,11 +433,11 @@ static class Calculator
             bool thousands = parts.Length > 2
                 ? parts.Skip(1).All(p => p.Length == 3)
                 : parts.Length == 2 && parts[1].Length == 3 && parts[0].Length is >= 1 and <= 3 && parts[0] != "0";
-            if (parts.Length > 2 && !thousands) throw new CalcError($"«{raw}» no es un número");
+            if (parts.Length > 2 && !thousands) throw new CalcError(L.F("«{0}» no es un número", raw));
             if (thousands) s = s.Replace(".", "");
         }
         if (!double.TryParse(s, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v))
-            throw new CalcError($"«{raw}» no es un número");
+            throw new CalcError(L.F("«{0}» no es un número", raw));
         return v;
     }
 
@@ -286,18 +455,18 @@ static class Calculator
         {
             if (Peek.Kind == K.End) throw new CalcError("");
             var v = Conversion();
-            if (Peek.Kind != K.End) throw new CalcError(Peek.Kind == K.Op && Peek.Text == ")" ? "Sobra un «)»" : $"No entiendo «{Peek.Text}»");
+            if (Peek.Kind != K.End) throw new CalcError(Peek.Kind == K.Op && Peek.Text == ")" ? L.T("Sobra un «)»") : L.F("No entiendo «{0}»", Peek.Text));
             return v;
         }
 
         Val Conversion()
         {
             var v = Sum();
-            while (IsWord("en", "a", "to", "in"))
+            while (IsWord(ConvWords))
             {
                 Next();
-                if (Peek.Kind == K.End) throw new CalcError("¿A qué unidad?");
-                if (Peek.Kind != K.Word || FindUnit(Peek.Text) is not { } target) throw new CalcError($"No conozco la unidad «{Peek.Text}»");
+                if (Peek.Kind == K.End) throw new CalcError(L.T("¿A qué unidad?"));
+                if (Peek.Kind != K.Word || FindUnit(Peek.Text) is not { } target) throw new CalcError(L.F("No conozco la unidad «{0}»", Peek.Text));
                 Next();
                 v = ConvertTo(v, target);
             }
@@ -310,8 +479,8 @@ static class Calculator
             while (true)
             {
                 int sign;
-                if (IsOp("+") || IsWord("más", "mas")) sign = 1;
-                else if (IsOp("-") || IsWord("menos")) sign = -1;
+                if (IsOp("+") || IsWord(PlusWords)) sign = 1;
+                else if (IsOp("-") || IsWord(MinusWords)) sign = -1;
                 else return v;
                 Next();
                 var r = Product();
@@ -325,13 +494,13 @@ static class Calculator
             while (true)
             {
                 bool mul;
-                if (IsOp("*") || IsWord("x", "por")) mul = true;
+                if (IsOp("*") || IsWord(TimesWords)) mul = true;
                 else if (IsOp("/") || IsWord("entre")) mul = false;
                 else if (IsWord("mod"))
                 {
                     Next();
                     var m = Plain(Unary());
-                    if (m == 0) throw new CalcError("División por cero");
+                    if (m == 0) throw new CalcError(L.T("División por cero"));
                     v = v with { Num = v.Num - m * Math.Floor(v.Num / m) };
                     continue;
                 }
@@ -346,7 +515,7 @@ static class Calculator
 
         Val Unary()
         {
-            if (IsOp("-")) { Next(); var v = Unary(); if (v.IsDate) throw new CalcError("Una fecha no puede ser negativa"); return v with { Num = -v.Num }; }
+            if (IsOp("-")) { Next(); var v = Unary(); if (v.IsDate) throw new CalcError(L.T("Una fecha no puede ser negativa")); return v with { Num = -v.Num }; }
             if (IsOp("+")) { Next(); return Unary(); }
             return Power();
         }
@@ -357,7 +526,7 @@ static class Calculator
             if (!IsOp("^")) return b;
             Next();
             var e = Plain(Unary());
-            if (b.IsDate) throw new CalcError("Una fecha no se eleva");
+            if (b.IsDate) throw new CalcError(L.T("Una fecha no se eleva"));
             return b with { Num = Math.Pow(b.Num, e), Percent = false };
         }
 
@@ -366,7 +535,7 @@ static class Calculator
         {
             var v = Primary();
             if (IsOp("%")) { Next(); return v with { Percent = true }; }
-            if (!v.IsDate && v.Unit == null && Peek.Kind == K.Word && !IsWord("en", "a", "to", "in", "x", "por", "entre", "mod", "más", "mas", "menos")
+            if (!v.IsDate && v.Unit == null && Peek.Kind == K.Word && (!IsWord(NotUnit) || Lang == "en" && IsWord("in") && InchHere())
                 && FindUnit(Peek.Text) is { } unit)
             {
                 Next();
@@ -382,6 +551,24 @@ static class Calculator
             return v;
         }
 
+        /// <summary>
+        /// English: "in" right after a number is the inch unless a unit follows it ("5 in", "5 in to cm"
+        /// and "5 in in cm" are inches; "5 ft in m" converts).
+        /// </summary>
+        bool InchHere()
+        {
+            var after = toks[_p + 1];
+            return after.Kind != K.Word || ConvWords.Any(w => string.Equals(w, after.Text, StringComparison.OrdinalIgnoreCase)) || FindUnit(after.Text) == null;
+        }
+
+        /// <summary>English and French words for dates: "today", "demain", "days until 3/15", "jours depuis 1/1".</summary>
+        Val? Foreign(string w)
+        {
+            if (DayWords.TryGetValue(w, out var days)) return new Val(0, Date: DateTime.Today.AddDays(days));
+            if (SpanUnits.TryGetValue(w, out var unit) && IsWord(SpanHow)) return Span(unit);
+            return null;
+        }
+
         Val Primary()
         {
             var t = Peek;
@@ -394,7 +581,7 @@ static class Calculator
                     Next();
                     var v = Conversion();
                     if (IsOp(")")) Next();          // a missing ")" at the end is forgiven
-                    else if (Peek.Kind != K.End) throw new CalcError("Falta un «)»");
+                    else if (Peek.Kind != K.End) throw new CalcError(L.T("Falta un «)»"));
                     return v;
                 }
                 case K.Word:
@@ -403,7 +590,7 @@ static class Calculator
                     Next();
                     switch (w)
                     {
-                        case "ans": return new Val(ans ?? throw new CalcError("Todavía no hay resultado anterior"));
+                        case "ans": return new Val(ans ?? throw new CalcError(L.T("Todavía no hay resultado anterior")));
                         case "pi" or "π": return new Val(Math.PI);
                         case "hoy": return new Val(0, Date: DateTime.Today);
                         case "mañana" or "manana": return new Val(0, Date: DateTime.Today.AddDays(1));
@@ -411,19 +598,20 @@ static class Calculator
                         case "días" or "dias" or "semanas" or "meses" when IsWord("hasta", "desde", "entre"):
                             return Span(w);
                     }
+                    if (Lang != "es" && Foreign(w) is { } foreign) return foreign;
                     if (Functions.TryGetValue(w, out var f))
                     {
-                        if (!IsOp("(")) throw new CalcError($"Escribe {w}(…)");
+                        if (!IsOp("(")) throw new CalcError(L.F("Escribe {0}(…)", w));
                         return new Val(f(Plain(Primary())));
                     }
                     // "$100", "€ 20"
                     if (FindUnit(t.Text) is { Dim: Dim.Money } money && Peek.Kind == K.Num)
                         return new Val(Next().Num, money);
-                    if (FindUnit(t.Text) != null) throw new CalcError($"Falta el número antes de «{t.Text}»");
-                    throw new CalcError($"No conozco «{t.Text}»");
+                    if (FindUnit(t.Text) != null) throw new CalcError(L.F("Falta el número antes de «{0}»", t.Text));
+                    throw new CalcError(L.F("No conozco «{0}»", t.Text));
                 }
                 case K.End: throw new CalcError("");
-                default: throw new CalcError($"No entiendo «{t.Text}»");
+                default: throw new CalcError(L.F("No entiendo «{0}»", t.Text));
             }
         }
 
@@ -431,17 +619,19 @@ static class Calculator
         Val Span(string unitWord)
         {
             var how = Next().Text.ToLowerInvariant();
+            // English and French words do what their Spanish one does
+            var kind = how switch { "since" or "depuis" => "desde", "between" => "entre", _ => how };
             var a = Sum();
-            if (!a.IsDate) throw new CalcError("Después de «" + how + "» va una fecha");
+            if (!a.IsDate) throw new CalcError(L.F("Después de «{0}» va una fecha", how));
             DateTime from = DateTime.Today, to = a.Date!.Value;
             // "desde 1/1" without a year is the last 1 January, not the next one
-            if (how == "desde") (from, to) = (a.Guessed && to > DateTime.Today ? to.AddYears(-1) : to, from);
-            else if (how == "entre")
+            if (kind == "desde") (from, to) = (a.Guessed && to > DateTime.Today ? to.AddYears(-1) : to, from);
+            else if (kind == "entre")
             {
-                if (!IsWord("y")) throw new CalcError("Escribe: días entre 1/1 y 15/3");
+                if (!IsWord(AndWords)) throw new CalcError(L.T("Escribe: días entre 1/1 y 15/3"));
                 Next();
                 var b = Sum();
-                if (!b.IsDate) throw new CalcError("Falta la segunda fecha");
+                if (!b.IsDate) throw new CalcError(L.T("Falta la segunda fecha"));
                 (from, to) = (a.Date.Value, b.Date!.Value);
             }
             double days = (to - from).TotalDays;
@@ -453,7 +643,7 @@ static class Calculator
 
         static double Plain(Val v)
         {
-            if (v.IsDate) throw new CalcError("Aquí no va una fecha");
+            if (v.IsDate) throw new CalcError(L.T("Aquí no va una fecha"));
             return v.Percent ? v.Num / 100 : v.Num;
         }
 
@@ -461,18 +651,18 @@ static class Calculator
         {
             if (a.IsDate && b.IsDate)
             {
-                if (sign > 0) throw new CalcError("Dos fechas no se suman");
+                if (sign > 0) throw new CalcError(L.T("Dos fechas no se suman"));
                 return new Val((a.Date!.Value - b.Date!.Value).TotalDays, FindUnit("días"));
             }
             if (a.IsDate) return new Val(0, Date: Shift(a.Date!.Value, b, sign));
             if (b.IsDate)
             {
-                if (sign < 0) throw new CalcError("No se puede restar una fecha a un número");
+                if (sign < 0) throw new CalcError(L.T("No se puede restar una fecha a un número"));
                 return new Val(0, Date: Shift(b.Date!.Value, a, 1));
             }
             if (a.Unit != null && b.Unit != null)
             {
-                if (a.Unit.Dim != b.Unit.Dim) throw new CalcError($"No se puede sumar {a.Unit.Name} y {b.Unit.Name}");
+                if (a.Unit.Dim != b.Unit.Dim) throw new CalcError(L.F("No se puede sumar {0} y {1}", Word(a.Unit.Name), Word(b.Unit.Name)));
                 double bb = a.Unit.Dim == Dim.Temp ? b.Num * b.Unit.Factor / a.Unit.Factor : FromBase(ToBase(b.Num, b.Unit), a.Unit);
                 return new Val(a.Num + sign * bb, a.Unit);
             }
@@ -483,7 +673,7 @@ static class Calculator
         static DateTime Shift(DateTime d, Val by, int sign)
         {
             if (by.Unit == null) return d.AddDays(sign * by.Num);
-            if (by.Unit.Dim != Dim.Time) throw new CalcError($"A una fecha no se le suman {by.Unit.Name}");
+            if (by.Unit.Dim != Dim.Time) throw new CalcError(L.F("A una fecha no se le suman {0}", Word(by.Unit.Name)));
             double n = sign * by.Num;
             if (by.Unit.Name == "meses" && n == Math.Round(n)) return d.AddMonths((int)n);
             if (by.Unit.Name == "años" && n == Math.Round(n)) return d.AddYears((int)n);
@@ -493,21 +683,21 @@ static class Calculator
 
         static Val Multiply(Val a, Val b)
         {
-            if (a.IsDate || b.IsDate) throw new CalcError("Una fecha no se multiplica");
-            if (a.Unit != null && b.Unit != null) throw new CalcError("No sé multiplicar dos unidades");
+            if (a.IsDate || b.IsDate) throw new CalcError(L.T("Una fecha no se multiplica"));
+            if (a.Unit != null && b.Unit != null) throw new CalcError(L.T("No sé multiplicar dos unidades"));
             return new Val(a.Num * b.Num, a.Unit ?? b.Unit);
         }
 
         static Val Divide(Val a, Val b)
         {
-            if (a.IsDate || b.IsDate) throw new CalcError("Una fecha no se divide");
-            if (b.Num == 0) throw new CalcError("División por cero");
+            if (a.IsDate || b.IsDate) throw new CalcError(L.T("Una fecha no se divide"));
+            if (b.Num == 0) throw new CalcError(L.T("División por cero"));
             if (a.Unit != null && b.Unit != null)
             {
-                if (a.Unit.Dim != b.Unit.Dim) throw new CalcError("No sé dividir esas unidades");
+                if (a.Unit.Dim != b.Unit.Dim) throw new CalcError(L.T("No sé dividir esas unidades"));
                 return new Val(ToBase(a.Num, a.Unit) / ToBase(b.Num, b.Unit));
             }
-            if (b.Unit != null) throw new CalcError($"No sé dividir entre {b.Unit.Name}");
+            if (b.Unit != null) throw new CalcError(L.F("No sé dividir entre {0}", Word(b.Unit.Name)));
             return new Val(a.Num / b.Num, a.Unit);
         }
     }
@@ -534,28 +724,37 @@ static class Calculator
         if (v.IsDate)
         {
             var d = v.Date!.Value;
-            var shown = d.ToString(d.TimeOfDay == TimeSpan.Zero ? "dddd, d 'de' MMMM 'de' yyyy" : "dddd, d 'de' MMMM 'de' yyyy, HH:mm", Es);
-            return new CalcResult(char.ToUpper(shown[0], Es) + shown[1..], null, d.ToString("dd/MM/yyyy", Es));
+            if (Lang == "es")
+            {
+                var shown = d.ToString(d.TimeOfDay == TimeSpan.Zero ? "dddd, d 'de' MMMM 'de' yyyy" : "dddd, d 'de' MMMM 'de' yyyy, HH:mm", Es);
+                return new CalcResult(char.ToUpper(shown[0], Es) + shown[1..], null, d.ToString("dd/MM/yyyy", Es));
+            }
+            var local = d.ToString(d.TimeOfDay == TimeSpan.Zero ? L.T("dddd, d 'de' MMMM 'de' yyyy") : L.T("dddd, d 'de' MMMM 'de' yyyy, HH:mm"), L.Culture);
+            return new CalcResult(char.ToUpper(local[0], L.Culture) + local[1..], null,
+                d.ToString(MonthFirst ? "MM'/'dd'/'yyyy" : "dd'/'MM'/'yyyy", CultureInfo.InvariantCulture));
         }
         double n = v.Percent ? v.Num / 100 : v.Num;
-        if (double.IsNaN(n)) throw new CalcError("No es un número");
-        if (double.IsInfinity(n)) throw new CalcError("Demasiado grande");
+        if (double.IsNaN(n)) throw new CalcError(L.T("No es un número"));
+        if (double.IsInfinity(n)) throw new CalcError(L.T("Demasiado grande"));
         bool money = v.Unit?.Dim == Dim.Money;
         var num = Format(n, money, significant: v.Unit == null ? 10 : 7);
         return new CalcResult(v.Unit == null ? num : $"{num} {v.Unit.Show(n)}", n, Format(n, money, thousands: false, significant: v.Unit == null ? 10 : 7));
     }
 
-    /// <summary>Spanish format: "1.234.567,89"; up to 10 significant digits; money with 2 decimals.</summary>
+    /// <summary>
+    /// Spanish format: "1.234.567,89" (English "1,234,567.89", French "1 234 567,89");
+    /// up to 10 significant digits; money with 2 decimals.
+    /// </summary>
     public static string Format(double n, bool money = false, bool thousands = true, int significant = 10)
     {
         if (n == 0) return "0";
         double a = Math.Abs(n);
-        if (a >= 1e15 || a < 1e-9) return n.ToString("0.######E+0", Es);
-        if (money) return n.ToString(thousands ? "#,##0.00" : "0.00", Es);
+        if (a >= 1e15 || a < 1e-9) return n.ToString("0.######E+0", NumCulture);
+        if (money) return n.ToString(thousands ? "#,##0.00" : "0.00", NumCulture);
         int digits = Math.Max(0, significant - (int)Math.Floor(Math.Log10(a)) - 1);
         double r = Math.Round(n, Math.Min(digits, 12));
         var pattern = (thousands ? "#,##0" : "0") + (digits > 0 ? "." + new string('#', Math.Min(digits, 12)) : "");
-        return r.ToString(pattern, Es);
+        return r.ToString(pattern, NumCulture);
     }
 
     /// <summary>For `--calc-check`: each line of the file, evaluated.</summary>

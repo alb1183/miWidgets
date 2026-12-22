@@ -17,11 +17,9 @@ public enum HardwareType
     EmbeddedController, Psu, Battery, PowerMonitor,
 }
 
-/// <summary>Spanish names, icons, colours and value text for sensor and hardware types (copied from MiMonitor).</summary>
+/// <summary>Names (translated), icons, colours and value text for sensor and hardware types (copied from MiMonitor).</summary>
 static class Format
 {
-    static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-ES");
-
     // Segoe Fluent Icons (checked against the font: tools/ has no list, see README).
     public const string IconCpu = "\uE950", IconRam = "\uE964", IconGpu = "\uE7F4", IconBoard = "\uE977",
         IconDrive = "\uEDA2", IconNet = "\uE839", IconChip = "\uEEA1", IconBolt = "\uE945", IconBattery = "\uEBA7",
@@ -38,53 +36,56 @@ static class Format
 
     public static string TypeName(SensorType t) => t switch
     {
-        SensorType.Voltage => "Voltajes",
-        SensorType.Current => "Corrientes",
-        SensorType.Power => "Potencia",
-        SensorType.Clock => "Relojes",
-        SensorType.Temperature => "Temperaturas",
-        SensorType.Load => "Carga",
-        SensorType.Frequency => "Frecuencias",
-        SensorType.Fan => "Ventiladores",
-        SensorType.Flow => "Caudal",
-        SensorType.Control => "Control de ventiladores",
-        SensorType.Level => "Niveles",
-        SensorType.Factor => "Factores",
-        SensorType.Data => "Datos",
-        SensorType.Throughput => "Transferencia",
-        SensorType.TimeSpan => "Tiempo",
-        SensorType.Timing => "Latencias",
-        SensorType.Energy => "Energía",
-        SensorType.Noise => "Ruido",
-        SensorType.Conductivity => "Conductividad",
-        SensorType.Humidity => "Humedad",
+        SensorType.Voltage => L.T("Voltajes"),
+        SensorType.Current => L.T("Corrientes"),
+        SensorType.Power => L.T("Potencia"),
+        SensorType.Clock => L.T("Relojes"),
+        SensorType.Temperature => L.T("Temperaturas"),
+        SensorType.Load => L.T("Carga"),
+        SensorType.Frequency => L.T("Frecuencias"),
+        SensorType.Fan => L.T("Ventiladores"),
+        SensorType.Flow => L.T("Caudal"),
+        SensorType.Control => L.T("Control de ventiladores"),
+        SensorType.Level => L.T("Niveles"),
+        SensorType.Factor => L.T("Factores"),
+        SensorType.Data => L.T("Datos"),
+        SensorType.Throughput => L.T("Transferencia"),
+        SensorType.TimeSpan => TimeWord,
+        SensorType.Timing => L.T("Latencias"),
+        SensorType.Energy => L.T("Energía"),
+        SensorType.Noise => L.T("Ruido"),
+        SensorType.Conductivity => L.T("Conductividad"),
+        SensorType.Humidity => L.T("Humedad"),
         _ => t.ToString(),
     };
 
     public static string TypeSingular(SensorType t) => t switch
     {
-        SensorType.Voltage => "Voltaje",
-        SensorType.Current => "Corriente",
-        SensorType.Power => "Potencia",
-        SensorType.Clock => "Reloj",
-        SensorType.Temperature => "Temperatura",
-        SensorType.Load => "Carga",
-        SensorType.Frequency => "Frecuencia",
-        SensorType.Fan => "Ventilador",
-        SensorType.Flow => "Caudal",
-        SensorType.Control => "Control",
-        SensorType.Level => "Nivel",
-        SensorType.Factor => "Factor",
-        SensorType.Data => "Datos",
-        SensorType.Throughput => "Transferencia",
-        SensorType.TimeSpan => "Tiempo",
-        SensorType.Timing => "Latencia",
-        SensorType.Energy => "Energía",
-        SensorType.Noise => "Ruido",
-        SensorType.Conductivity => "Conductividad",
-        SensorType.Humidity => "Humedad",
+        SensorType.Voltage => L.T("Voltaje"),
+        SensorType.Current => L.T("Corriente"),
+        SensorType.Power => L.T("Potencia"),
+        SensorType.Clock => L.T("Reloj"),
+        SensorType.Temperature => L.T("Temperatura"),
+        SensorType.Load => L.T("Carga"),
+        SensorType.Frequency => L.T("Frecuencia"),
+        SensorType.Fan => L.T("Ventilador"),
+        SensorType.Flow => L.T("Caudal"),
+        SensorType.Control => L.T("Control"),
+        SensorType.Level => L.T("Nivel"),
+        SensorType.Factor => L.T("Factor"),
+        SensorType.Data => L.T("Datos"),
+        SensorType.Throughput => L.T("Transferencia"),
+        SensorType.TimeSpan => TimeWord,
+        SensorType.Timing => L.T("Latencia"),
+        SensorType.Energy => L.T("Energía"),
+        SensorType.Noise => L.T("Ruido"),
+        SensorType.Conductivity => L.T("Conductividad"),
+        SensorType.Humidity => L.T("Humedad"),
         _ => t.ToString(),
     };
+
+    // "Tiempo" is also the Weather widget's name (key "Tiempo" = "Weather"), so it is translated here.
+    static string TimeWord => L.Lang switch { "en" => "Time", "fr" => "Durée", _ => "Tiempo" };
 
     public static string TypeIcon(SensorType t) => t switch
     {
@@ -201,7 +202,7 @@ static class Format
         return (number, text[(space + 1)..]);
     }
 
-    static string N(double v, int decimals) => v.ToString("N" + decimals, Es);
+    static string N(double v, int decimals) => v.ToString("N" + decimals, L.Culture);
 
     /// <summary>Data and throughput sensors report bytes; scaled from KB up, as upstream does.</summary>
     static string Scaled(double v, string unit)

@@ -84,6 +84,7 @@ static class Ui
 
     public static StackPanel Buttons(Window w, string okText, Func<bool>? validate = null, bool danger = false, string? cancelText = "Cancelar")
     {
+        if (cancelText == "Cancelar") cancelText = L.T("Cancelar");
         var ok = new Button { Content = okText, IsDefault = true, MinWidth = 90, Background = Res(danger ? "Danger" : "Accent") };
         ok.Click += (_, _) => { if (validate?.Invoke() ?? true) w.DialogResult = true; };
         var panel = new StackPanel
@@ -119,13 +120,13 @@ static class Ui
     }
 
     public static void Alert(Window? owner, string text, string title = "MiWidgets") =>
-        Message(owner, text, title, "\uE946", Res("Accent"), "Aceptar", null, false);
+        Message(owner, text, title, "\uE946", Res("Accent"), L.T("Aceptar"), null, false);
 
     public static void Warn(Window? owner, string text, string title = "MiWidgets") =>
-        Message(owner, text, title, "\uE7BA", new SolidColorBrush(Color.FromRgb(0xF0, 0xA0, 0x40)), "Aceptar", null, false);
+        Message(owner, text, title, "\uE7BA", new SolidColorBrush(Color.FromRgb(0xF0, 0xA0, 0x40)), L.T("Aceptar"), null, false);
 
     public static bool Confirm(Window? owner, string text, string title, string okText, bool danger = true) =>
-        Message(owner, text, title, danger ? "\uE7BA" : "\uE9CE", danger ? Res("Danger") : Res("Accent"), okText, "Cancelar", danger);
+        Message(owner, text, title, danger ? "\uE7BA" : "\uE9CE", danger ? Res("Danger") : Res("Accent"), okText, L.T("Cancelar"), danger);
 }
 
 static class PromptWindow
@@ -137,7 +138,7 @@ static class PromptWindow
         Ui.Chrome(w, new StackPanel
         {
             Margin = new Thickness(20, 16, 20, 18),
-            Children = { Ui.Label(label), box, Ui.Buttons(w, "Aceptar") },
+            Children = { Ui.Label(label), box, Ui.Buttons(w, L.T("Aceptar")) },
         });
         w.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
         return w.ShowDialog() == true ? box.Text : null;
